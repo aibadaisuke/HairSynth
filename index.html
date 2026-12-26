@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Hair Synth</title>
+<meta name="description" content="Stroke the hair and she sings. An experimental joke synthesizer. 髪をなでると歌う、実験的ジョークシンセ。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Hair Synth">
+<meta property="og:description" content="Stroke the hair and she sings. An experimental joke synthesizer. 髪をなでると歌う、実験的ジョークシンセ。">
+<meta property="og:url" content="https://aibadaisuke.github.io/HairSynth/">
+<meta property="og:image" content="https://aibadaisuke.github.io/HairSynth/ogp.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#050506;--ink:#f1f1ef;--dim:#8f8f92;--line:#29292c}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:var(--bg);color:var(--ink);font:11px/1.2 "IBM Plex Sans","Helvetica Neue",Arial,sans-serif;display:flex;flex-direction:column;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+:focus-visible{outline:1px solid var(--ink);outline-offset:2px}
+@media(pointer:coarse){#credit{height:max(38px,env(safe-area-inset-bottom,0px))!important}} /* スマホのホームバーを避ける黒帯。クレジットを兼ねる */
+</style>
+</head>
+<body>
+<style>
+main{flex:1;min-height:0;position:relative;overflow:hidden}
+#pad{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;display:block}
+#pad:focus-visible{outline-offset:-2px}
+main>:not(canvas,button){pointer-events:none}
+h1{position:absolute;left:12px;top:9px;margin:0;font-size:11px;font-weight:500}
+#read{position:absolute;right:12px;top:9px;margin:0;display:flex;gap:5px;font-variant-numeric:tabular-nums}
+#read dt{color:var(--dim)}#read dd{margin:0;min-width:4.6em}#read #rp{min-width:4.6em}#read dd:last-child{min-width:1.8em;text-align:right}
+#hx,#hy{position:absolute;background:#fff;opacity:0;transition:opacity .25s}
+#hx{left:0;right:0;top:0;height:1px}#hy{top:0;bottom:0;left:0;width:1px}
+.on #hx,.on #hy{opacity:.16}
+.res #rr{color:#050506;background:var(--ink);box-shadow:0 0 0 3px var(--ink)}
+#scale i{position:absolute;bottom:0;width:1px;height:5px;background:#5a5a5e}#scale i.w{height:9px;background:#9a9a9e}
+#scale b{position:absolute;bottom:12px;font-weight:400;color:var(--dim);transform:translateX(-50%)}
+#go{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);height:44px;padding:0 24px;font:inherit;font-size:13px;font-weight:500;color:#050506;background:var(--ink);border:0;border-radius:22px;cursor:pointer}
+#go[hidden]{display:none}
+</style>
+<main id="stage">
+  <canvas id="pad" tabindex="0" role="application" aria-label="XY pad. Left and right: pitch. Up and down: cutoff. Drag up or down from the face: resonance. Arrow keys also work."></canvas>
+  <div id="hx"></div><div id="hy"></div>
+  <h1>Hair Synth</h1>
+  <dl id="read"><dt>Pitch</dt><dd id="rp">–</dd><dt>Cutoff</dt><dd id="rc">–</dd><dt>Reso</dt><dd id="rr">–</dd></dl>
+  <div id="scale"></div>
+  <button id="go">Start</button>
+</main>
+<style>
+form{flex:none;height:44px;border-top:1px solid var(--line);display:flex;align-items:center;gap:16px;padding:0 12px}
+form label{cursor:pointer;color:var(--dim)}
+form svg{width:22px;height:12px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round;display:block}
+fieldset{border:0;margin:0;padding:0;display:flex;position:relative;flex:none}
+fieldset::before{content:"";position:absolute;inset:9px 0;border:1px solid #4a4a4e;border-radius:13px}
+fieldset::after{content:"";position:absolute;top:9px;bottom:9px;left:0;width:50%;background:var(--ink);border-radius:13px;transition:transform .16s}
+fieldset:has(#sq:checked)::after{transform:translateX(100%)}
+fieldset label,.tg{position:relative;display:flex;align-items:center;justify-content:center;gap:7px;height:44px}
+fieldset label{width:52px;z-index:1}
+fieldset input,.tg input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+fieldset label:has(input:checked){color:#050506}
+.tg{padding:0 12px;flex:none}.tg::before{content:"";position:absolute;inset:9px 0;border:1px solid #4a4a4e;border-radius:13px;z-index:-1}
+.tg:has(input:checked){color:#050506}.tg:has(input:checked)::before{background:var(--ink);border-color:var(--ink)}
+form{position:relative;z-index:0}
+label:has(input:not([type=range]):focus-visible){outline:1px solid var(--ink);outline-offset:-3px}
+.vol{flex:0 1 180px;margin-left:auto;position:relative}.vol span{position:absolute;left:0;right:0;top:6px;display:flex;justify-content:space-between;pointer-events:none}.vol output{color:var(--ink);font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;background:none;width:100%;height:44px;padding-top:18px;margin:0;cursor:pointer;display:block}
+input[type=range]::-webkit-slider-runnable-track{height:1px;background:#5a5a5e}
+input[type=range]::-moz-range-track{height:1px;background:#5a5a5e}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:4px;height:13px;margin-top:-6px;background:var(--ink);border:0;border-radius:0}
+input[type=range]::-moz-range-thumb{width:4px;height:13px;background:var(--ink);border:0;border-radius:0}
+</style>
+<style>
+#line{flex:none;order:9;display:flex;align-items:center;gap:4px;height:44px;padding:0 12px;border-top:1px solid var(--line)}
+#say{flex:1;height:44px;padding:0;border:0;background:none;color:var(--ink);font:16px "IBM Plex Sans","Helvetica Neue",Arial,sans-serif;outline-offset:-4px;-webkit-user-select:text;user-select:text}
+#say::placeholder{color:#77777b}
+#clr{width:44px;height:44px;border:0;background:none;color:var(--dim);cursor:pointer;display:grid;place-items:center}
+#clr svg{width:12px;height:12px;stroke:currentColor;stroke-width:1.6}
+#clr:disabled{visibility:hidden}
+#post{position:relative;flex:none;height:44px;padding:0 13px;display:flex;align-items:center;font-size:12px;font-weight:500;color:#050506;text-decoration:none;z-index:0}
+#post::before{content:"";position:absolute;inset:9px 0;border-radius:13px;background:var(--ink);z-index:-1}
+#post[aria-disabled]{color:#77777b}#post[aria-disabled]::before{background:none;border:1px solid #4a4a4e}
+</style>
+<style>#credit{flex:none;order:10;height:22px;margin:0;text-align:center;font-size:10px;line-height:16px;color:#77777b;white-space:nowrap}#credit a{display:inline-block;padding:0 10px 8px;color:var(--ink);text-underline-offset:2px}@media(pointer:coarse){#credit a{padding-block:4px 18px}#credit{line-height:14px}}</style>
+<p id="credit"><a href="manual/">Manual</a>Concept &amp; Direction by aibadaisuke · Developed with Claude</p>
+<div id="line">
+  <input id="say" type="text" maxlength="240" placeholder="Play, and she writes" aria-label="Transcript" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+  <button id="clr" type="button" aria-label="Clear"><svg viewBox="0 0 12 12"><path d="m1 1 10 10M11 1 1 11"/></svg></button>
+  <a id="post" target="_blank" rel="noopener" aria-disabled="true">Post to X</a>
+</div>
+<form id="ctl">
+  <fieldset aria-label="Oscillator">
+    <label title="Saw"><input type="radio" name="osc" id="sw" value="saw" aria-label="Saw" checked><svg viewBox="0 0 38 20"><path d="M1 18 19 2v16L37 2v16"/></svg></label>
+    <label title="Square"><input type="radio" name="osc" id="sq" value="square" aria-label="Square"><svg viewBox="0 0 38 20"><path d="M1 18V2h18v16h18V2"/></svg></label>
+  </fieldset>
+  <label class="tg"><input type="checkbox" id="nz"><svg viewBox="0 0 38 20"><path d="m1 10 3-7 3 14 3-10 3 7 3-13 3 17 3-13 3 9 3-11 3 14 3-10 3 3"/></svg>Noise</label>
+  <label class="vol"><span>Vol <output id="vo"></output></span><input type="range" id="vol" min="0" max="100" value="70"></label>
+</form>
+<script>
+{
+const $=i=>document.getElementById(i), cv=$('pad'), stage=$('stage');
+const cl=(v,a=0,b=1)=>v<a?a:v>b?b:v, mix=(a,b,t)=>a+(b-a)*t;
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* 調整用の数字：音域はギターの開放弦と同じE2〜E4、カットオフは母音が動く帯域 */
+const LOW=40,HIGH=64,FMIN=200,FMAX=5200,QMAX=24;
+const S={on:false,mode:'cut',x:.5,y:.6,cut:.5,res:.6};
+const note=()=>mix(LOW,HIGH,S.x), hz=()=>440*2**((note()-69)/12), cutoff=()=>FMIN*(FMAX/FMIN)**S.cut;
+const square=()=>$('sq').checked, noise=()=>$('nz').checked;
+
+/* ---------- 音：第一オシレーター＋ノイズ → 24dB/octローパス ＋ 第2フォルマント → 音量 ---------- */
+let A=null;
+function init(){
+  const C=window.AudioContext||window.webkitAudioContext;if(A||!C)return;
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  const c=new C({latencyHint:'interactive'}),gain=v=>{const n=c.createGain();n.gain.value=v;return n},flt=(t,q)=>{const f=c.createBiquadFilter();f.type=t;f.Q.value=q;return f};
+  const o1=c.createOscillator(),o2=c.createOscillator(),n=c.createBufferSource(),b=c.createBuffer(1,c.sampleRate*4,c.sampleRate),d=b.getChannelData(0);
+  o1.type='sawtooth';o2.type='square';for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;n.buffer=b;n.loop=true;
+  const g1=gain(0),g2=gain(0),gn=gain(0),bus=gain(1),f1=flt('lowpass',-3),f2=flt('lowpass',0),bp=flt('bandpass',7),bg=gain(0),vca=gain(0),vol=gain(.7),lim=c.createDynamicsCompressor(),an=c.createAnalyser();
+  lim.threshold.value=-8;lim.knee.value=6;lim.ratio.value=16;lim.attack.value=.002;lim.release.value=.12;
+  o1.connect(g1).connect(bus);o2.connect(g2).connect(bus);n.connect(gn).connect(bus);
+  bus.connect(f1).connect(f2).connect(vca);bus.connect(bp).connect(bg).connect(vca);
+  vca.connect(vol).connect(lim).connect(an).connect(c.destination);
+  o1.start();o2.start();n.start();A={c,o1,o2,g1,g2,gn,f1,f2,bp,bg,vca,vol,an};
+  c.onstatechange=()=>{$('go').hidden=c.state==='running'};patch();
+}
+const to=(p,v,t=.014)=>{const n=A.c.currentTime;if(t)p.setTargetAtTime(v,n,t);else{p.cancelScheduledValues(n);p.setValueAtTime(v,n)}};
+const wake=()=>{init();if(!A)return;if(A.c.state!=='running')A.c.resume().catch(()=>{});else $('go').hidden=true};
+function patch(){if(!A)return;to(A.g1.gain,square()?0:.46);to(A.g2.gain,square()?.36:0);to(A.gn.gain,noise()?.34:0);to(A.vol.gain,($('vol').value/100)**2*1.6)}
+function voice(first){ // first=触れた瞬間：前の音からずり上がらないよう即座に合わせる
+  if(!A)return;const t=first?0:undefined,h=hz(),f=cutoff();
+  to(A.o1.frequency,h,t);to(A.o2.frequency,h,t);to(A.f1.frequency,f,t);to(A.f2.frequency,f,t);
+  to(A.bp.frequency,cl(f*mix(2.7,1.5,S.cut),500,4200),t);to(A.bg.gain,S.res*.75); // 口の中の2つめの響き
+  to(A.f2.Q,S.res*QMAX);to(A.vca.gain,S.on?10**(-S.res*QMAX*.36/20):0,S.on?.01:.08);
+}
+
+/* ---------- パッド：指は1本だけ。横=音程、縦=カットオフ。顔に触れて始めたときだけ、縦=レゾナンス（どちらも画面全面） ---------- */
+let pid=null;
+function set(x,y,first){
+  S.x=cl(x);S.y=cl(y);
+  if(S.mode==='cut')S.cut=cl((S.y-.04)/.92);else S.res=cl((S.y-.04)/.92);
+  voice(first);show();kick();
+}
+function at(e,first){const b=cv.getBoundingClientRect(),x=(e.clientX-b.left)/b.width,y=1-(e.clientY-b.top)/b.height;if(first){S.mode=onFace(e.clientX-b.left,e.clientY-b.top)?'res':'cut';S.x0=x;S.y0=y}set(x,y,first)}
+const onFace=(x,y)=>((x-cx)/Math.max(U0*1.2,38))**2+((y-cy)/Math.max(U0*1.5,48))**2<1; // 指でも狙える大きさにしておく
+function press(){if(!S.on)onset=true;$('say').blur();S.on=true;stage.classList.add('on')}
+function release(){if(!S.on)return;coda();S.on=false;stage.classList.remove('on','res');voice();save();kick()}
+const NOTE=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+function show(){
+  const n=note(),r=Math.round(n),c=Math.round((n-r)*100),f=cutoff();
+  $('rp').textContent=NOTE[r%12]+(Math.floor(r/12)-1)+' '+(c<0?'−':'+')+Math.abs(c);
+  $('rc').textContent=f<1000?Math.round(f)+' Hz':(f/1000).toFixed(2)+' kHz';$('rr').textContent=Math.round(S.res*100);
+  stage.classList.toggle('res',S.on&&S.mode==='res');
+  $('hx').style.transform=`translateY(${(1-S.y)*H}px)`;$('hy').style.transform=`translateX(${S.x*W}px)`;
+}
+cv.addEventListener('pointerdown',e=>{if(pid!==null||e.button>0)return;e.preventDefault();pid=e.pointerId;try{cv.setPointerCapture(pid)}catch(_){}wake();press();at(e,true)});
+cv.addEventListener('pointermove',e=>{if(e.pointerId===pid)at(e);else if(pid===null){const b=cv.getBoundingClientRect();cv.style.cursor=onFace(e.clientX-b.left,e.clientY-b.top)?'ns-resize':''}});
+for(const n of['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(n,e=>{if(e.pointerId!==pid)return;pid=null;wake();release()});
+for(const n of['touchstart','touchmove'])cv.addEventListener(n,e=>e.cancelable&&e.preventDefault(),{passive:false});
+for(const n of['gesturestart','dblclick','contextmenu'])document.addEventListener(n,e=>e.preventDefault());
+const keys=new Set(),AR={ArrowUp:[0,1],ArrowDown:[0,-1],ArrowLeft:[-1,0],ArrowRight:[1,0]};
+addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.target.id==='say')return;
+  const id={1:'sw',2:'sq',3:'nz'}[e.key];if(id){$(id).checked=id==='nz'?!$(id).checked:true;demo=1;sync();return}
+  if(document.activeElement===cv&&AR[e.key]){e.preventDefault();if(pid!==null||e.repeat)return;const f=!S.on;keys.add(e.key);wake();press();if(f){S.mode='cut';set(S.x,S.y,true)}}
+});
+addEventListener('keyup',e=>{if(keys.delete(e.key)&&!keys.size&&pid===null)release()});
+const stop=()=>{pid=null;keys.clear();release()};
+addEventListener('blur',stop);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();A?.c.suspend()}else A?.c.resume().catch(()=>{})});
+$('go').addEventListener('click',wake);
+
+/* ---------- 設定 ---------- */
+let demo=0;
+try{const d=JSON.parse(localStorage.hairsynth3||'{}');if(d.sq)$('sq').checked=true;$('nz').checked=!!d.nz;if('vol'in d)$('vol').value=d.vol;if(d.res>=0)S.res=cl(d.res)}catch(e){}
+function save(){try{localStorage.hairsynth3=JSON.stringify({sq:square(),nz:noise(),vol:+$('vol').value,res:S.res})}catch(e){}}
+function sync(){$('vo').textContent=$('vol').value;patch();save();kick()}
+
+/* ---------- 書き起こし：音のパラメータを、聞こえそうな綴りにこじつける ----------
+   母音=カットオフ（口の開き） 子音=音の出だし（波形・ノイズ・音程） 大文字=高い音 r=レゾナンスの動き */
+const VOWEL=[[.07,'m'],[.27,'u'],[.46,'o'],[.68,'a'],[.85,'e'],[9,'i']];
+const HEAD_={saw:['w','y','l','n'],sq:['b','d','g','z'],noise:['h','f','s','sh']};
+const TMAX=240;let onset=false,V={v:'',t0:0,t:0,n:0,res:0,end:-1e9};
+const vowelNow=()=>{const c=S.cut;for(const[m,v]of VOWEL)if(c<m+(v===V.v?.025:0))return v}; // 境目でちらつかないよう少し粘る
+function write(s){const i=$('say');i.value=(i.value+(S.x>.66?s.toUpperCase():s)).slice(-TMAX).trimStart();i.scrollLeft=i.scrollWidth;saySync();caption(s)}
+function talk(t){
+  if(!S.on)return;
+  if(onset){onset=false;const gap=t-V.end>320&&$('say').value,k=noise()?'noise':square()?'sq':'saw',v=(V.v='',vowelNow());
+    write((gap?' ':'')+(v==='m'?'':HEAD_[k][Math.min(3,S.x*4|0)])+v);V={...V,v,t0:t,t,n:1,res:S.res};return}
+  const v=vowelNow();
+  if(v!==V.v&&t-V.t>55){
+    const back='uom'.includes(V.v),open='aei'.includes(v),front='ei'.includes(V.v);
+    write((back&&open&&V.v!=='m'?'w':front&&'aou'.includes(v)?'y':'')+v);V.v=v;V.t=t;V.n=1}
+  else if(Math.abs(S.res-V.res)>.22){V.res=S.res;write('r'+v);V.t=t;V.n=1}
+  else if(t-V.t>260*V.n**.5&&V.n<6){write(v);V.t=t;V.n++}                    // 伸ばす音
+}
+function coda(){ // 音の終わり
+  const t=performance.now();if(onset)talk(t);
+  if(t-V.t0<130)write(noise()?'t':'p');else if(V.v==='u'||V.v==='o')write(S.res>.75?'ng':'w');
+  V.end=t;if(word)word.rel=t}
+function saySync(){
+  const s=$('say').value.trim(),p=$('post');$('clr').disabled=!$('say').value;
+  if(s){p.href='https://x.com/intent/post?text='+encodeURIComponent(s+' #HairSynth')+'&url='+encodeURIComponent('https://aibadaisuke.github.io/HairSynth/');p.removeAttribute('aria-disabled')}else{p.removeAttribute('href');p.setAttribute('aria-disabled','true')}
+  clearTimeout(saySync.t);saySync.t=setTimeout(()=>{try{localStorage.hairsynthSay=$('say').value}catch(e){}},400)}
+try{$('say').value=localStorage.hairsynthSay||''}catch(e){}
+$('say').addEventListener('input',saySync);$('clr').addEventListener('click',()=>{$('say').value='';V.end=-1e9;saySync()});saySync();
+$('ctl').addEventListener('submit',e=>e.preventDefault());
+$('ctl').addEventListener('input',e=>{wake();if(e.target.id!=='vol')demo=1;sync()});
+
+/* ---------- 絵：すべて細い線。座標はCSSピクセル、頭は1単位=U px。変形はGPUで計算 ---------- */
+let W=1,H=1,dpr=1,U0=50,cx=0,cy=0,gl=null,R=null;
+const HEAD=`uniform vec2 Z,C;uniform float U;uniform vec2 G1,G2;uniform float g1,g2,zm;
+vec2 pull(){vec2 d=(G2-C)*g2;return d*.13/(1.+length(d)/(U*9.))*(1.+(zm-1.)*1.5);}
+vec2 head(vec3 p){ // 指のほうへ首が伸び、顔が向く
+ float w=1.-smoothstep(1.4,2.08,p.y),b=1.-smoothstep(1.2,3.1,p.y); // w=顔と首（拡大して伸びる） b=肩と胸（つられて少し伸びる）
+ vec2 d=pull()/U;
+ float yaw=clamp(d.x*.32,-.42,.42)*b,pit=-.1+clamp(d.y*.22,-.22,.2)*b,a=clamp(d.x*.12,-.16,.16)*b;
+ vec2 q=vec2(p.x*(1.-abs(yaw)*.12)+p.z*yaw,p.y+p.z*pit);
+ q.y-=1.2;q=vec2(q.x*cos(a)-q.y*sin(a),q.x*sin(a)+q.y*cos(a));q.y+=1.2;
+ vec2 f=vec2(0.,1.3-(zm-1.)*1.05)+(q-vec2(0.,1.3))*zm+d; // 顔はあごを支点に拡大し、上へ持ち上がる
+ vec2 g=q+(d*.85-vec2(0.,(zm-1.)*.55))*b; // 体は拡大せず、首に近いほど引き上げられる
+ return C+mix(g,f,w)*U;}
+vec4 clip(vec2 p){return vec4(p.x/Z.x*2.-1.,1.-p.y/Z.y*2.,0.,1.);}
+`;
+const HAIRV=`#version 300 es
+precision highp float;${HEAD}
+layout(location=0) in vec4 a;layout(location=1) in vec4 r; // a=根元xy,向き(束で共通),束内の位置 r=個体差(束,束,線,線)
+uniform float amp,lam,act,sharp,nz,well,V;uniform int kind;out float k;
+const float PI=3.14159265;
+float n(float x){return fract(sin(x*127.1)*43758.5453)*2.-1.;}
+float wave(float x){ // 形そのもの。時間では動かない。sharp=カットオフで角の鋭さが変わる
+ if(kind==0){float f=fract(x),w=mix(.24,.03,sharp),v=f<1.-w?-1.+2.*f/(1.-w):1.-2.*(f-1.+w)/w;return mix(sin(v*PI*.5),v,min(1.,sharp*1.5))*1.45;}
+ return clamp(sin(x*2.*PI)*mix(1.5,22.,sharp*sharp),-1.,1.);}
+float fuzz(float x,float q){float i=floor(x),f=fract(x);return mix(n(i+q),n(i+1.+q),f);}
+void main(){
+ float s=float(gl_VertexID)/(V-1.);
+ float lag=r.x;vec2 G=mix(G1,G2,lag);float g=mix(g1,g2,lag);
+ vec2 dir=vec2(sin(a.z),-cos(a.z)),pr=vec2(-dir.y,dir.x);
+ vec2 e=vec2(dir.x>0.?Z.x-C.x:C.x,dir.y<0.?C.y:Z.y-C.y)/max(abs(dir),vec2(.02));
+ float L=pow(pow(e.x,-4.)+pow(e.y,-4.),-.25)*(.8+.26*r.y);
+ vec2 p0=head(vec3(a.xy,.1)),h=head(vec3(0.))-C;
+ float side=a.w*mix(L*.084,(3.4+U*.07)*mix(.55,1.35,s),act),curl=(r.x-.5)*L*.22;
+ vec2 nr=normalize(vec2(a.x,a.y+.15)+vec2(0.,-.2));
+ vec2 p1=p0+normalize(nr+dir*.6)*L*.24,p2=C+h*.7+dir*L*.66+pr*(curl+side*1.1),p3=C+h*.4+dir*L*(1.-.1*r.w*(1.-act))+pr*(side*1.9-curl*.5)+vec2(0.,abs(dir.x)*L*.05);
+ float i=1.-s;vec2 p=i*i*i*p0+3.*i*i*s*p1+3.*i*s*s*p2+s*s*s*p3;
+ vec2 t=3.*i*i*(p1-p0)+6.*i*s*(p2-p1)+3.*s*s*(p3-p2);t/=length(t)+.001;
+ float len=L*1.04;
+ p+=vec2(-t.y,t.x)*(wave(s*len/lam*(.94+.12*r.y)+r.x*7.)*amp*(.8+.4*fract(r.x*13.))+fuzz(s*len/(lam*.085+2.),floor(r.z*97.))*nz)*smoothstep(.04,.14,s)*mix(.12,1.15,pow(s,1.15));
+ vec2 q=G-p;float d=length(q)/well; // 重力のくぼみ：近いほど深く、指へ向かって沈む
+ p+=q*g*.46/(1.+d*d*.9+.2*d*d*d*d)*smoothstep(.02,.52,s);
+ float sink=clamp(g,0.,1.)*exp(-d*d*2.4);
+ float hl=exp(-pow((s-.2-.08*r.y)/.12,2.))+.85*exp(-pow((s-.7+.14*r.x)/.24,2.));
+ k=(.2+.8*hl+.4*exp(-s/.07))*smoothstep(0.,.012,s)*(1.-smoothstep(mix(.8-.2*r.w,.93,act),1.,s))*(.3+.7*r.z)*(.55+.45*r.x)*mix(1.,.72,sink);
+ gl_Position=clip(p);}`;
+const FACEV=`#version 300 es
+precision highp float;${HEAD}
+layout(location=0) in vec4 a;uniform float open,round_;out float k;out float row;
+void main(){row=a.y; // 口：上下の線が離れて開く。あごも下がる
+ vec3 p=a.xyz;if(p.z>5.){p.z-=10.;k=a.w;gl_Position=clip(head(p));return;}float M=.68,dy=p.y-M,near=exp(-dy*dy/.03)*exp(-p.x*p.x/.18);
+ float mw=mix(.375,.23,round_),q=pow(max(0.,1.-p.x*p.x/(mw*mw)),.6),lo=step(0.,dy);
+ {p.y+=lo*(open*.43*mix(q,exp(-p.x*p.x/.15)*.8,smoothstep(0.,.25,dy))*exp(-dy/.42)+open*.16*smoothstep(0.,.3,dy)*(1.-smoothstep(1.25,1.7,a.y)))-(1.-lo)*open*.06*q*exp(dy/.1);}
+ p.x*=1.-round_*.3*near;p.z+=round_*.1*near;
+ k=a.w<0.?-a.w*(.55-.4*open):a.w;gl_Position=clip(head(p));}`;
+const SFRAG=`#version 300 es
+precision highp float;in float k;in float row;uniform float A,sp;out vec4 c;
+void main(){float f=row/sp,w=fwidth(f),d=abs(fract(f)-.5)*2.,l=1.-smoothstep(.5-w,.5+w,d); // 面の陰影に走査線を重ねる
+ float v=k*A*mix(1.,mix(.5,1.32,l),clamp(1.7-w*2.2,0.,1.));c=vec4(vec3(.95,.955,.97)*v,1.);}`;
+const MFRAG=`#version 300 es
+precision mediump float;in float k;uniform float A;out vec4 c;void main(){c=vec4(vec3(.0196,.0196,.0235)*k,k*A);}`;
+const FRAG=`#version 300 es
+precision mediump float;in float k;uniform float A;out vec4 c;void main(){float v=k*A;c=vec4(vec3(.95,.955,.97)*v,v);}`;
+
+const sm=(a,b,x)=>{x=cl((x-a)/(b-a||1e-9));return x*x*(3-2*x)}, gs=(x,m,w)=>Math.exp(-(((x-m)/w)**2));
+const curve=(T,y)=>{let i=1;while(i<T.length-1&&T[i][0]<y)i++;const a=T[i-1],b=T[i],p=T[Math.max(0,i-2)],q=T[Math.min(T.length-1,i+1)],t=cl((y-a[0])/(b[0]-a[0])),h=b[0]-a[0],ma=(b[1]-p[1])/(b[0]-p[0]||1),mb=(q[1]-a[1])/(q[0]-a[0]||1);
+  return(2*t**3-3*t*t+1)*a[1]+(t**3-2*t*t+t)*h*ma+(-2*t**3+3*t*t)*b[1]+(t**3-t*t)*h*mb};
+const OUT=[[-1.32,.05],[-1.22,.45],[-.95,.76],[-.6,.9],[-.2,.935],[.15,.93],[.45,.87],[.75,.725],[1,.5],[1.16,.32],[1.255,.17],[1.29,.075]];
+const NECK=[[.7,.3],[1.25,.28],[1.55,.29],[1.78,.38],[1.95,.68],[2.12,1.08],[2.35,1.32],[2.7,1.42],[3.3,1.45],[4.4,1.5]];
+const hairline=x=>-.84+.62*(Math.abs(x)/.84)**2.5;
+const mouthY=x=>.68;
+const lipU=x=>.68-.088*Math.max(0,1-(x/.37)**2)**.85+.024*gs(x,0,.045), lipL=x=>.68+.118*Math.max(0,1-(x/.34)**2)**.7;
+function depth(x,y){
+  const w=Math.max(.02,curve(OUT,y)),X=Math.abs(x),b=Math.sqrt(Math.max(0,1-(x/w)**2));
+  let z=.95*b**.74*Math.sqrt(Math.max(0,1-(y/1.5)**2));
+  z+=.075*gs(X,.56,.21)*gs(y,.36,.17);
+  z+=.02*gs(y,-.36,.07)*gs(X,.38,.22)-.07*gs(X,.36,.24)*gs(y,-.19,.1)+.1*gs(X,.4,.22)*gs(y,-.01,.13);
+  const ny=sm(-.12,.36,y);z+=(.02+.115*ny)*Math.exp(-((x/(.06+.026*ny))**2))*sm(-.22,.05,y)*(1-sm(.4,.47,y));
+  z+=.075*gs(x,0,.068)*gs(y,.365,.05)+.045*gs(X,.085,.034)*gs(y,.395,.038);
+  z-=.012*gs(x,0,.03)*gs(y,.53,.05);
+  z+=.06*gs(y,.622,.038)*gs(x,0,.24)+.09*gs(y,.758,.047)*gs(x,0,.21)-.05*gs(y,.68,.014)*sm(.375,.3,X);
+  z+=-.04*gs(y,.875,.045)*gs(x,0,.15)+.055*gs(x,0,.16)*gs(y,1.09,.1);return z}
+/* シャッターシェード：縁＋横の羽根＋ブリッジ＋つる */
+const LX=.495,LY=-.085,LHX=.42,LHY=.275,EP=4.5;
+const inLens=(X,y)=>{const v=(y-LY)/LHY,h=LHX*(1-.09*v);return Math.abs((X-LX)/h)**EP+Math.abs(v)**EP<1};
+function shades(){
+  const T=[],z=(x,y)=>11.04-.36*x*x-.05*y,
+    tone=(x,y,e)=>{ // e:0=上の角 1=下の角
+      const g=gs(x-.35*y,-.52,.075)+.55*gs(x-.35*y,-.36,.03)+.8*gs(x-.35*y,.62,.05);
+      return cl(.98-.5*e**1.6+.12*g-.14*sm(-.2,1,x))};
+  const quad=(a,b,c,d)=>T.push(...a,...b,...c,...b,...d,...c),P=(x,y,e)=>[x,y,z(x,y),tone(x,y,e)*.5*2];
+  for(const d of[-1,1]){
+    const pt=(a,k)=>{const c=Math.cos(a),n=Math.sin(a),r=(Math.abs(c)**EP+Math.abs(n)**EP)**(-1/EP),v=r*n*(LHY-k)/LHY,y=LY+r*n*(LHY-k),x=LX+r*c*(LHX-k)*(1-.09*v);return[d*x,y]};
+    const nS=5,ih=LHY-.04;
+    for(let i=0;i<nS;i++){ // 羽根
+      const yc=LY-ih+(i+1)*2*ih/(nS+1),hh=.03;let pr=null;
+      for(let r=0;r<=4;r++){const y=yc-hh+2*hh*r/4,v=(y-LY)/LHY,lim=(1-Math.abs(v)**EP)**(1/EP)*(LHX-.02)*(1-.09*v),row=[];for(let c=0;c<=40;c++)row.push(P(d*(LX+lim*(c/20-1)),y,r/4));if(pr)for(let c=1;c<=40;c++)quad(pr[c-1],pr[c],row[c-1],row[c]);pr=row}}
+    let pv=null;for(let i=0;i<=96;i++){const a=i/96*Math.PI*2,R=[0,.014,.035,.05].map((k,j)=>{const[x,y]=pt(a,k),up=(1-Math.sin(a))/2;return P(x,y,j===0?1-up:j===3?up*.9+.1:.35+.3*(1-up))});if(pv)for(let j=1;j<4;j++)quad(pv[j-1],pv[j],R[j-1],R[j]);pv=R}
+    const xo=LX+LHX*1.03;for(let j=0;j<4;j++){const y0=-.25+j*.025,y1=y0+.025,A=(y,e)=>[d*(xo-.02),y,z(xo,y)-.01,tone(d*xo,y,e)*.8],B=(y,e)=>[d*.955,y+.03,10,tone(d*xo,y,e)*.35];quad(A(y0,j/4),B(y0,j/4),A(y1,j/4+.25),B(y1,j/4+.25))}
+  }
+  let pb=null;for(let r=0;r<=4;r++){const row=[];for(let c=0;c<=16;c++){const x=(c/8-1)*.105,y=-.2+r*.02-.03*(1-(x/.105)**2);row.push(P(x,y,r/4))}if(pb)for(let c=1;c<=16;c++)quad(pb[c-1],pb[c],row[c-1],row[c]);pb=row}
+  return T}
+function faceLines(){
+  const L=[],lit=(f,x,y,bright=1)=>{const e=.012,gx=(f(x+e,y)-f(x-e,y))/(2*e),gy=(f(x,y+e)-f(x,y-e))/(2*e),n=Math.hypot(gx,gy,1);
+    const key=Math.max(0,(.26*gx+.42*gy+.84)/n),rim=(1-1/n)**4; // 左上からの光＋輪郭光
+    return Math.min(.92,.1+1.05*key**2.3+.2*rim)*bright};
+  const seg=P=>L.push(P),FR=[],NR=[];
+  const ys=[.6796,.6804];for(let y=-1.25;y<1.287;y+=.017)if(Math.abs(y-.68)>.006)ys.push(y);ys.push(1.288);ys.sort((a,b)=>a-b);
+  for(const y of ys){const w=curve(OUT,y),P=[],n=112;for(let i=0;i<=n;i++){const u=i/n*2-1,x=w*Math.sin(u*Math.PI/2)*.995,Y=y+(mouthY(x)-.74)*gs(y,.74,.3);
+    let al=lit(depth,x,Y,.95)*sm(hairline(x)-.04,hairline(x)+.2,y);const X=Math.abs(x);al*=1-.85*gs(X,.055,.024)*gs(y,.448,.015);
+      if(Y>lipU(x)&&Y<lipL(x)&&X<.37)al=al*.34+.6*gs(x,-.05,.1)*gs(Y,.757,.017)+.15*gs(x,-.04,.13)*gs(Y,.632,.014); // 口紅
+      al*=1-.86*(inLens(X,Y-.02)?1:0);al*=1-.5*gs(Y,.27,.045)*sm(.1,.2,X)*sm(.95,.8,X);al*=1-.85*sm(1.17,1.288,y); // サングラスの影
+P.push([x,Y,depth(x,Y),al])}FR.push(P)}
+  const nz=(x,y)=>{const w=curve(NECK,y),X=Math.abs(x);return .5*Math.sqrt(Math.max(0,1-(x/w)**2))-.5+.035*gs(y,2.02-.13*X,.035)*sm(.06,.16,X)*sm(1.15,.8,X)-.02*gs(x,0,.09)*gs(y,1.98,.07)+.01*gs(X-.06-.22*(1.95-y),0,.07)*sm(1.35,1.5,y)*sm(2,1.9,y)}; // 鎖骨と首すじ
+  for(let y=1;y<4.4;y+=.03){const w=curve(NECK,y),sh=.16+.84*sm(1.28,1.75,y),P=[];for(let i=0;i<=110;i++){const x=w*Math.sin((i/55-1)*Math.PI/2);P.push([x,y,nz(x,y)+10,.6*sh*lit(nz,x,y)])}NR.push(P)}
+  L.face=FR;L.neck=NR;
+  const add=(f,al,m=36)=>{const P=[];for(let i=0;i<=m;i++){const t=i/m,[x,y]=f(t);P.push([x,y,depth(x,y)+.01,al*Math.sin(Math.PI*cl(t*.94+.03))**.6])}seg(P)};
+  for(let j=0;j<2;j++){add(t=>{const x=mix(-.365,.365,t);return[x,lipU(x)+j*.004]},.3);add(t=>{const x=mix(-.29,.29,t);return[x,lipL(x)-j*.004]},.26)}
+  for(const e of[-.0015,.0015])for(let j=0;j<4;j++){const P=[];for(let i=0;i<=80;i++){const x=(i/40-1)*.365,y=mouthY(x);P.push([x,y+e*(1+j*5),depth(x,y)+.02,-(e>0?.95:.6)*(1-j*.2)*Math.sqrt(Math.max(0,1-(x/.37)**2))])}seg(P)}
+  return L}
+const VN=176;let seed=11;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+function hairData(locks,per){
+  const d=[];for(let l=0;l<locks;l++){
+    const u=(l+.5+(rnd()-.5)*.8)/locks*2-1,t=Math.sign(u)*Math.abs(u)**1.22*1.72,la=rnd(),lb=rnd(),th=t*1.3+(rnd()-.5)*.12,dep=rnd()**.7;
+    for(let i=0;i<per;i++){
+      const sd=(i+.5)/per*2-1,tt=t+sd*.075+(rnd()-.5)*.02,y=-.14-Math.cos(tt)*1.1,ox=Math.sign(tt)*curve(OUT,y)*.985*Math.min(1,Math.abs(Math.sin(tt))*1.02),ix=ox*.9,iy=Math.min(hairline(ix),Math.max(y,hairline(ix))),q=cl(dep+(rnd()-.5)*.3);
+      d.push(mix(ix,ox,q),mix(iy,y,q),th,sd,la,lb,rnd(),rnd())}}
+  return new Float32Array(d)}
+function maskTris(){
+  const T=[],quad=(a,b,c,d)=>T.push(...a,...b,...c,...b,...d,...c);
+  const row=(f,z,n,y)=>Array.from({length:n+1},(_,i)=>{const x=f(y)*(i/n*2-1);return[x,y,z(x,y)]});
+  const nk=(x,y)=>9.5+.6*Math.sqrt(Math.max(0,1-(x/curve(NECK,y))**2));
+  for(const[f,z,a,b,al]of[[y=>curve(NECK,y),nk,1.05,4.4,()=>1],[y=>curve(OUT,y),depth,-1.22,1.288,(x,y)=>sm(hairline(x)-.02,hairline(x)+.14,y)]]){
+    let p=null;for(let i=0;i<=60;i++){const y=mix(a,b,i/60),r=row(f,z,24,y).map(v=>[...v,al(v[0],y)]);if(p)for(let k=0;k<24;k++)quad(p[k],p[k+1],r[k],r[k+1]);p=r}}
+  return new Float32Array(T)}
+function tris(rows,gap){const T=[];for(let r=1;r<rows.length;r++){const a=rows[r-1],b=rows[r];const slit=gap&&a[0][1]<.68&&b[0][1]>.68; // 口の裂け目
+  for(let i=1;i<a.length;i++)if(!slit||Math.abs(a[i][0])>.38)T.push(...a[i-1],...a[i],...b[i-1],...a[i],...b[i],...b[i-1])}return T}
+
+/* ---------- 字幕：書き起こしを巨大な文字で。羽根板が開いて現れ、波形の形にずれて消える ---------- */
+let word=null,words=[],glyph={};const CCOL=7,CW=160,CH=256,BANDS=9;
+const CAPV=`#version 300 es
+uniform vec4 B;uniform vec2 Z;uniform float skew;out vec2 t;
+void main(){vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1);t=vec2(mix(-1.2,2.2,q.x),q.y);vec2 p=B.xy+(t-.5)*B.zw;p.x+=(.5-t.y)*skew*B.w;gl_Position=vec4(p.x/Z.x*2.-1.,1.-p.y/Z.y*2.,0.,1.);}`;
+const CAPF=`#version 300 es
+precision highp float;in vec2 t;uniform sampler2D tex;uniform vec4 K;uniform float open,shift,ph;uniform int kind;out vec4 c;
+void main(){float y=t.y*${BANDS}.,b=floor(y),f=fract(y),w=fwidth(y),o=kind==0?fract((b+ph)*.25)*2.-1.:(mod(b+floor(ph),4.)<2.?1.:-1.);
+ float x=t.x+o*shift,a=open>.995?1.:1.-smoothstep(open-w,open+w,f+w);
+ a*=step(0.,x)*step(x,1.)*textureGrad(tex,K.xy+K.zw*vec2(clamp(x,0.,1.),t.y),K.zw*dFdx(t),K.zw*dFdy(t)).r;c=vec4(vec3(a),a);}`;
+function atlas(){ // A〜Zを1枚の画像に。どの字もマスいっぱいに描き、元の縦横比は別に覚える
+  const k=document.createElement('canvas'),x=k.getContext('2d');k.width=CCOL*CW;k.height=4*CH;x.fillStyle='#fff';x.font='300px Anton,Impact,"Arial Narrow",sans-serif';
+  for(let i=0;i<26;i++){const ch=String.fromCharCode(65+i),m=x.measureText(ch),w=m.actualBoundingBoxLeft+m.actualBoundingBoxRight,h=x.measureText('H').actualBoundingBoxAscent,X=i%CCOL*CW+6,Y=(i/CCOL|0)*CH+6;
+    glyph[ch]={a:w/h,K:[X/k.width,Y/k.height,(CW-12)/k.width,(CH-12)/k.height]};
+    x.save();x.beginPath();x.rect(X-3,Y-3,CW-6,CH-6);x.clip();x.translate(X,Y+CH-12);x.scale((CW-12)/w,(CH-12)/h);x.fillText(ch,m.actualBoundingBoxLeft,0);x.restore()}
+  gl.bindTexture(gl.TEXTURE_2D,R.tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,k);gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)}
+function caption(s){
+  const now=performance.now();
+  for(const q of s.toUpperCase()){
+    if(q===' '){if(word)word.out??=now;word=null;continue}
+    if(!glyph[q])continue;
+    if(!word||word.out){word={L:[],h:0,rel:0,out:null,kind:0};words.push(word)}
+    word.rel=0;word.kind=square()?1:0;const L=word.L.filter(l=>!l.out),e=L.at(-1);
+    if(e&&e.ch===q){e.s=Math.min(3.2,e.s+.45);e.kick=1}      // 同じ音が続くあいだ、文字が横に伸びる
+    else{word.L.push({ch:q,s:1,born:now,kick:1,x:null,w:0,out:null,up:word.L.length%2?1:-1});if(L.length>5)L[0].out=now} // 画面に残すのは6文字まで
+  }}
+function capSim(dt,now){
+  for(const o of words){
+    if(o.rel&&!o.out&&now-o.rel>620)o.out=now;
+    const L=o.L.filter(l=>!l.out),hh=cl(H*.25,96,250),sum=L.reduce((a,l)=>a+glyph[l.ch].a*l.s,0)||1,fit=cl(W*.95/(sum*hh),.3,2.6),gap=hh*.035;
+    o.h+=(hh*(S.on&&o===word?.82+.36*S.x:1)-o.h)*(1-Math.exp(-dt*12));
+    let X=W/2-sum*hh*fit/2;const e=1-Math.exp(-dt*17);
+    for(const l of L){const w=glyph[l.ch].a*l.s*hh*fit;const tx=X+w/2;if(l.x===null){l.x=tx;l.w=w*.25}l.x+=(tx-l.x)*e;l.w+=(w-gap-l.w)*e;l.kick*=Math.exp(-dt*7);X+=w}
+    o.L=o.L.filter(l=>!(l.out||o.out)||now-(l.out||o.out)<520);
+  }
+  words=words.filter(o=>o.L.length);if(word&&!words.includes(word))word=null}
+function capDraw(now){
+  if(!words.length)return;const u=R.cu,cyy=H*.25;gl.useProgram(R.cp);gl.bindVertexArray(R.cv);gl.bindTexture(gl.TEXTURE_2D,R.tex);
+  gl.blendFunc(gl.ONE_MINUS_DST_COLOR,gl.ONE_MINUS_SRC_COLOR); // 髪と重なった所は白黒が反転する
+  gl.uniform2f(u.Z,W,H);
+  for(const o of words)o.L.forEach((l,i)=>{
+    const a=cl((now-l.born)/260),x0=l.out||o.out,z=x0?cl((now-x0-(o.out?i*28:0))/340):0,inn=1-(1-a)**3,ex=z*z,m=calm?0:1;
+    gl.uniform4f(u.B,l.x,cyy+m*l.up*(1-inn)*o.h*.55,Math.max(1,l.w),o.h*(1+.1*l.kick*m));gl.uniform4f(u.K,...glyph[l.ch].K);
+    gl.uniform1f(u.skew,m*(1-inn)*.5*l.up);gl.uniform1f(u.open,inn*(1-ex));
+    gl.uniform1f(u.shift,m*((1-inn)*.7+ex*1.15+l.kick*.05+(S.on&&o===word?.012+.03*S.res:0))*(z?1:Math.min(1,o.h*.5/Math.max(1,l.w))));gl.uniform1f(u.ph,now/70%4);gl.uniform1i(u.kind,o.kind);
+    gl.drawArrays(gl.TRIANGLE_STRIP,0,4)})}
+function setup(){
+  gl=cv.getContext('webgl2',{alpha:false,antialias:true,powerPreference:'low-power'});
+  if(!gl){$('rc').textContent='no WebGL2';return}
+  const prog=(v,FR=FRAG)=>{const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,FR]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(h));gl.attachShader(p,h)}gl.linkProgram(p);return p};
+  const U=(p,...n)=>Object.fromEntries(n.map(k=>[k,gl.getUniformLocation(p,k)]));
+  const hp=prog(HAIRV),fp=prog(FACEV,MFRAG),buf=d=>{gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,d,gl.STATIC_DRAW)};
+  seed=11;const n=20*100,hv=gl.createVertexArray();gl.bindVertexArray(hv);buf(hairData(20,100));
+  for(let i=0;i<2;i++){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,4,gl.FLOAT,false,32,i*16);gl.vertexAttribDivisor(i,1)}
+  const fd=[],FL=faceLines(),nt=tris(FL.neck),ft=tris(FL.face,1),sv=gl.createVertexArray(),sp=prog(FACEV,SFRAG);gl.bindVertexArray(sv);const gt=shades();buf(new Float32Array(nt.concat(ft,gt)));gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0);for(const l of FL)for(let i=1;i<l.length;i++)fd.push(...l[i-1],...l[i]);
+  const fv=gl.createVertexArray();gl.bindVertexArray(fv);buf(new Float32Array(fd));gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0);
+  const mp=prog(FACEV,MFRAG),mt=maskTris(),mv=gl.createVertexArray();gl.bindVertexArray(mv);buf(mt);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0);
+  const com=['Z','C','U','zm','G1','G2','g1','g2','A'];
+  R={sp,sv,nn:nt.length/4,sn:ft.length/4,gn:gt.length/4,su:U(sp,...com,'open','round_','sp'),mp,mv,mn:mt.length/4,mu:U(mp,...com,'open','round_'),n,hp,fp,hv,fv,fn:fd.length/4,hu:U(hp,...com,'amp','lam','act','sharp','nz','well','V','kind'),fu:U(fp,...com,'open','round_')};
+  R.cp=prog(CAPV,CAPF);R.cu=U(R.cp,'B','Z','K','skew','open','shift','ph','kind');R.cv=gl.createVertexArray();R.tex=gl.createTexture();atlas();
+  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_COLOR);gl.clearColor(5/255,5/255,6/255,1);
+}
+cv.addEventListener('webglcontextlost',e=>{e.preventDefault();R=null});
+cv.addEventListener('webglcontextrestored',()=>{setup();kick()});
+
+/* ばね：速い髪(1)と、遅れてついてくる髪・頭(2) */
+const P=[1,2].map(()=>({x:0,y:0,g:0,vx:0,vy:0,vg:0}));let zm=1,zv=0,am=0,ga=0,lam=80,sh=.6,fz=0,mo=0,mr=0,raf=0,last=0;
+function sim(dt){
+  if(keys.size){let a=0,b=0;for(const k of keys){a+=AR[k][0];b+=AR[k][1]}set(S.x+a*dt*.3,S.y+b*dt*.45)}
+  const tx=S.x*W,ty=(1-S.y)*H;
+  P.forEach((p,i)=>{
+    const k=i?60:170,c=i?7:21;
+    if(S.on&&p.g<.04){p.x=mix(p.x,tx,.5);p.y=mix(p.y,ty,.5)}
+    if(S.on){p.vx+=((tx-p.x)*k*1.6-p.vx*c*1.4)*dt;p.vy+=((ty-p.y)*k*1.6-p.vy*c*1.4)*dt}else{p.vx*=.96;p.vy*=.96}
+    p.x+=p.vx*dt;p.y+=p.vy*dt;
+    p.vg+=(((S.on?1:0)-p.g)*k-p.vg*(S.on?c*1.5:i?8:14))*dt;p.g+=p.vg*dt;
+  });
+  // 顔をつかんで大きく動かすほど、顔が手前に出てくる（最大2倍）
+  const zt=S.on&&S.mode==='res'?1+sm(.05,.7,Math.hypot((S.x-S.x0)*W,(S.y-S.y0)*H)/Math.min(W,H*.8)):1;
+  zv+=((zt-zm)*130-zv*17)*dt;zm=cl(zm+zv*dt,.94,2);
+  demo=Math.max(0,demo-dt*.9);
+  const e=1-Math.exp(-dt*(S.on||demo?16:5)),q=1-Math.exp(-dt*20),z=cl(Math.min(W,H)/520,.8,1.35),act=S.on||demo>.35;
+  lam=mix(lam,mix(100,40,S.x)*z,e);ga=mix(ga,act?1:0,e);am=mix(am,act?lam*mix(.42,.54,S.res):0,e);sh=mix(sh,S.on?.12+.88*S.cut:.9,e); // 音程=波の細かさ
+  fz=mix(fz,act&&noise()?mix(5,9,S.cut)*z:0,e);
+  mo=mix(mo,S.on?.05+.95*S.cut**1.1:0,q);mr=mix(mr,S.on?S.res*.85:0,q); // 口：カットオフ=開き レゾナンス=すぼめ
+}
+function draw(now){
+  if(!R)return;gl.viewport(0,0,cv.width,cv.height);gl.clear(gl.COLOR_BUFFER_BIT);const[a,b]=P;
+  const M0=60*24*6; // 首（下敷き→面）→ 顔（下敷き→面）→ 目鼻の線
+  for(const[p,u,v,al,o,c]of[[R.hp,R.hu,R.hv,cl(.36+.12*(W*H/6e5),.4,.62)*(dpr<1.5?.85:1)*mix(.92,.62,cl(ga))],[R.mp,R.mu,R.mv,1,0,M0],[R.sp,R.su,R.sv,1,0,R.nn],[R.mp,R.mu,R.mv,1,M0,R.mn-M0],[R.sp,R.su,R.sv,1,R.nn,R.sn],[R.fp,R.fu,R.fv,.95],[R.sp,R.su,R.sv,2,R.nn+R.sn,R.gn]]){
+    if(p===R.mp&&!o)capDraw(now);
+    gl.blendFunc(gl.ONE,al===2?gl.ZERO:p===R.mp||p===R.fp?gl.ONE_MINUS_SRC_ALPHA:gl.ONE_MINUS_SRC_COLOR);gl.useProgram(p);gl.bindVertexArray(v);gl.uniform2f(u.Z,W,H);gl.uniform2f(u.C,cx,cy);gl.uniform1f(u.U,U0);gl.uniform1f(u.zm,zm);
+    gl.uniform2f(u.G1,a.x,a.y);gl.uniform2f(u.G2,b.x,b.y);gl.uniform1f(u.g1,a.g);gl.uniform1f(u.g2,b.g);gl.uniform1f(u.A,al);
+    if(p===R.hp){gl.uniform1f(u.sharp,sh);gl.uniform1f(u.act,cl(ga));gl.uniform1f(u.nz,fz);gl.uniform1f(u.well,cl(Math.min(W,H)*.36,100,270));gl.uniform1f(u.V,VN);gl.uniform1f(u.amp,am);gl.uniform1f(u.lam,lam);gl.uniform1i(u.kind,square()?1:0);gl.drawArraysInstanced(gl.LINE_STRIP,0,VN,R.n)}
+    else{gl.uniform1f(u.open,mo);gl.uniform1f(u.round_,mr);if(u.sp)gl.uniform1f(u.sp,al===2?1e4:cl(3.6/(U0*(o?zm:1)*dpr),.021,.05));c?gl.drawArrays(gl.TRIANGLES,o,c):gl.drawArrays(gl.LINES,0,R.fn)}
+  }
+}
+let last0=0;
+function frame(t){
+  talk(t);
+  let dt=cl((t-last)/1000,0,.05);last=t;for(;dt>0;dt-=1/240)sim(Math.min(dt,1/240));capSim(cl((t-last0)/1000,0,.05),t);last0=t;draw(t);
+  const live=S.on||Math.abs(zm-1)>.002||Math.abs(zv)>.01||words.length||demo>0||am>.05||ga>.002||P.some(p=>Math.abs(p.g)>.0015||Math.abs(p.vg)>.01);
+  raf=live?requestAnimationFrame(frame):0; // 止まったら描画も止める
+}
+function kick(){if(!raf){last=performance.now();raf=requestAnimationFrame(frame)}}
+function size(){
+  W=cv.clientWidth||1;H=cv.clientHeight||1;dpr=Math.min(devicePixelRatio||1,2);cv.width=W*dpr;cv.height=H*dpr;
+  U0=cl(Math.min(W*.115,H*.075),18,64)*.667;cx=W/2;cy=H-U0*2.7; // 頭の高さは画面の約2割
+  $('scale').innerHTML=Array.from({length:HIGH-LOW+1},(_,i)=>{const n=LOW+i,x=i/(HIGH-LOW)*100,w=[0,2,4,5,7,9,11].includes(n%12);return`<i${w?' class="w"':''} style="left:${x}%"></i>`+(n%12?'':`<b style="left:${x}%">C${n/12-1}</b>`)}).join('');
+  show();if(!S.on)$('rp').textContent=$('rc').textContent='–';kick();
+}
+try{setup()}catch(e){console.error(e);R=null}
+document.fonts?.load('300px Anton','A').then(()=>{if(R)atlas()}).catch(()=>{});
+const ro=new ResizeObserver(size);ro.observe(cv);sync();
+if(location.protocol==='file:')window.__hs={S,get zm(){return zm},P,hz,cutoff,get A(){return A},get raf(){return raf}};
+}
+</script>
+</body>
+</html>
