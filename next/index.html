@@ -31,7 +31,7 @@ h1{position:absolute;left:12px;top:9px;margin:0;font-size:11px;font-weight:500}
 .res #rr{color:#050506;background:var(--ink);box-shadow:0 0 0 3px var(--ink)}
 #scale i{position:absolute;bottom:0;width:1px;height:5px;background:#5a5a5e}#scale i.w{height:9px;background:#9a9a9e}
 #scale b{position:absolute;bottom:12px;font-weight:400;color:var(--dim);transform:translateX(-50%)}
-#go{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);height:44px;padding:0 24px;font:inherit;font-size:13px;font-weight:500;color:#050506;background:var(--ink);border:0;border-radius:22px;cursor:pointer}
+#go{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);height:44px;padding:0 24px;font:inherit;font-size:13px;font-weight:500;letter-spacing:.08em;text-indent:.08em;color:#050506;background:var(--ink);border:0;border-radius:22px;cursor:pointer}
 #go[hidden]{display:none}
 </style>
 <main id="stage">
@@ -40,7 +40,7 @@ h1{position:absolute;left:12px;top:9px;margin:0;font-size:11px;font-weight:500}
   <h1>Hair Synth</h1>
   <dl id="read"><dt>Pitch</dt><dd id="rp">–</dd><dt>Cutoff</dt><dd id="rc">–</dd><dt>Reso</dt><dd id="rr">–</dd></dl>
   <div id="scale"></div>
-  <button id="go">Start</button>
+  <button id="go">START</button>
   <p id="cue" hidden><svg viewBox="0 0 12 13"><path d="M0 0h4v13H0zM8 0h4v13H8z"/></svg>Play to rec</p>
   <div id="take" hidden><video id="vid" playsinline></video><button id="pl" type="button" hidden>Tap to stop</button>
     <div id="menu"><div id="shot" role="button" tabindex="0" aria-label="Play video"><canvas id="still"></canvas><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="31" fill="#050506b8"/><path d="M25 19v26l22-13z" fill="#f1f1ef"/></svg></div><p id="ask">Save this video?</p><p id="talk"></p><button id="save" type="button">Save</button><a id="post" target="_blank" rel="noopener">Post to X</a><button id="close" type="button"><span id="gone">Discard</span><span id="back">Close</span></button><p id="msg" role="status"></p></div></div>
@@ -150,10 +150,15 @@ function init(){
   o3.type='sawtooth';o3.frequency.value=80;o3.start();o5.type='sawtooth';o5.detune.value=13;o5.start();o3.connect(s5).connect(sb);sb.connect(s3).connect(vs);o5.connect(s1);eg.frequency.value=2300;vs.connect(eg).connect(ed).connect(art);sb.connect(ch).connect(s4).connect(art);ch.frequency.value=420;o1.connect(s1).connect(vs);o2.connect(s2).connect(vs);n.connect(asp);n.connect(asp2);fm.forEach(f=>asp2.connect(f));n.connect(nb).connect(hiss).connect(voc);art.connect(voc).connect(gate);
   vca.connect(gate).connect(vol).connect(lim).connect(an).connect(c.destination);
   o1.start();o2.start();n.start();A={c,o1,o2,g1,g2,gn,f1,f2,bp,bg,vca,vol,an,o3,o5,s5,ed,fg,s1,s2,asp,asp2,art,voc,nb,hiss,fm,gate};
-  c.onstatechange=()=>{$('go').hidden=c.state==='running'};patch();
+  c.onstatechange=()=>{if(c.state==='interrupted')stale=true;$('go').hidden=c.state==='running'};patch();
 }
 const to=(p,v,t=.014)=>{const n=A.c.currentTime;if(t)p.setTargetAtTime(v,n,t);else{p.cancelScheduledValues(n);p.setValueAtTime(v,n)}};
-const wake=()=>{init();if(!A)return;if(A.c.state!=='running')A.c.resume().catch(()=>{});else $('go').hidden=true};
+let stale=false;
+function rebuild(){ // 報告上は動いていても、iPhoneでは無音のままのことがある
+  if(!stale||S.on||rc)return;stale=false;if(!A)return;
+  const c=A.c;c.onstatechange=null;A=null;tv=0;g0=gEnd=0;c.close().catch(()=>{});init();
+  setTimeout(()=>{if(A&&A.c.state!=='running')$('go').hidden=false},400)}
+const wake=()=>{rebuild();init();if(!A)return;if(A.c.state!=='running')A.c.resume().catch(()=>{});else $('go').hidden=true};
 function patch(){if(!A)return;dryLevel();to(A.g1.gain,square()?0:.46);to(A.g2.gain,square()?.36:0);to(A.gn.gain,noise()?.34:0);const Q=square();to(A.s1.gain,Q?0:1.15);to(A.s2.gain,Q?1:0);to(A.s5.gain,Q?0:1);to(A.ed.gain,Q?.3:.4);A.fg.forEach((g,i)=>to(g.gain,(Q?[1,2.6,1.6]:[.95,2.6,2.1])[i]));to(A.voc.gain,voco()?VOX:0,.03);to(A.asp2.gain,voco()&&noise()?.5:0,.02)}
 function dryLevel(first){ // VOCO中は元の音を完全に黙らせ、声だけにする
   const p=A.vca.gain,now=A.c.currentTime,lv=S.on&&!voco()?10**(-S.res*QMAX*.2/20):0;
@@ -250,7 +255,7 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>{if(keys.delete(e.key)&&!keys.size&&pid===null)release()});
 const stop=()=>{pid=null;keys.clear();release()};
 addEventListener('blur',stop);
-document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();if(rc)rc.on?cutRec():drop();A?.c.suspend()}else A?.c.resume().catch(()=>{})});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stale=true;stop();if(rc)rc.on?cutRec():drop();A?.c.suspend()}else A?.c.resume().catch(()=>{})});
 $('go').addEventListener('click',wake);
 
 /* ---------- 設定 ---------- */
@@ -357,14 +362,14 @@ async function postTake(e){ // スマホ：動画と言葉を共有メニュー�
   const f=take.f,text=words_().join(' ').trim()+'\n'+SITE,d={files:[f],text};
   if(phone(d)){
     e.preventDefault();const c=navigator.clipboard?.writeText(text).then(()=>true,()=>false);
-    try{const s=navigator.share(d);if(await c)hint('Text copied. If X leaves it out, paste it.');await s}catch(x){if(x.name!=='AbortError')hint('Sharing is not available here. Save the video, then attach it in X.')}
+    try{stale=true;const s=navigator.share(d);if(await c)hint('Text copied. If X leaves it out, paste it.');await s}catch(x){if(x.name!=='AbortError')hint('Sharing is not available here. Save the video, then attach it in X.')}
     return}
   if(!take.saved)await saveTake();
   if(take)hint(f.type.includes('mp4')?'Attach the saved video to your post.':'Attach the saved video to your post. X may not accept WebM.')}
 async function saveTake(){
   const f=take.f;hint('');
   try{
-    if(phone({files:[f]})){await navigator.share({files:[f]});if(take)menu(2);return}
+    if(phone({files:[f]})){stale=true;await navigator.share({files:[f]});if(take)menu(2);return}
   }catch(e){if(e.name==='AbortError')return}
   if(window.claude?.use){
     try{const d=await dl;if(d){await d.save({filename:f.name,data:f});if(take){take.saved=true;menu(2)}return}}catch(e){}
