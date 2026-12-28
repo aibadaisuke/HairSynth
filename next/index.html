@@ -155,7 +155,7 @@ function init(){
 }
 const to=(p,v,t=.014)=>{const n=A.c.currentTime;if(t)p.setTargetAtTime(v,n,t);else{p.cancelScheduledValues(n);p.setValueAtTime(v,n)}};
 const wake=()=>{init();if(!A)return;if(A.c.state!=='running')A.c.resume().catch(()=>{});else $('go').hidden=true};
-function patch(){if(!A)return;dryLevel();to(A.g1.gain,square()?0:.46);to(A.g2.gain,square()?.36:0);to(A.gn.gain,noise()?.34:0);const Q=square();to(A.s1.gain,Q?0:1.15);to(A.s2.gain,Q?1:0);to(A.s5.gain,Q?0:1);to(A.s6.gain,Q?.6:0);to(A.ed.gain,Q?0:.4);A.fg.forEach((g,i)=>to(g.gain,(Q?[1.1,1.5,.45]:[.95,2.6,2.1])[i]));to(A.voc.gain,voco()?VOX:0,.03);to(A.asp2.gain,voco()&&noise()?.5:0,.02)}
+function patch(){if(!A)return;dryLevel();to(A.g1.gain,square()?0:.46);to(A.g2.gain,square()?.36:0);to(A.gn.gain,noise()?.34:0);const Q=square();to(A.s1.gain,Q?0:1.15);to(A.s2.gain,Q?1:0);to(A.s5.gain,Q?0:1);to(A.s6.gain,Q?.42:0);to(A.ed.gain,Q?.3:.4);A.fg.forEach((g,i)=>to(g.gain,(Q?[1,2.6,1.6]:[.95,2.6,2.1])[i]));to(A.voc.gain,voco()?VOX:0,.03);to(A.asp2.gain,voco()&&noise()?.5:0,.02)}
 function dryLevel(first){ // VOCO中は元の音を完全に黙らせ、声だけにする
   const p=A.vca.gain,now=A.c.currentTime,lv=S.on&&!voco()?10**(-S.res*QMAX*.2/20):0;
   p.cancelScheduledValues(now);p.setTargetAtTime(lv,now,lv?.01:voco()?.003:.08)}
