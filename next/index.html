@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Hair Synth</title>
 <meta name="robots" content="noindex">
-<meta name="claude:search" content="Hair Synth（ヘアシンス）is a monochrome web synthesizer played by touching an enormous head of hair around a tiny singer in white shutter shades. Left to right glides the pitch, up and down opens the filter like a talk box while her lips shape each vowel, and dragging from her face sets resonance. A VOCO switch sings the transcript back in a robot voice, and a gate chops the sound. The hair gathers into bundles that fold into a saw or square wave and sink toward the finger. What she seems to say slams across the screen in giant letters and is written out in letters on a line at the bottom, ready to post to X. A red button records eight seconds of her as a video to save.">
+<meta name="claude:search" content="Hair Synth（ヘアシンス）is a monochrome web synthesizer played by touching an enormous head of hair around a tiny singer in white shutter shades. Left to right glides the pitch, up and down opens the filter like a talk box while her lips shape each vowel, and dragging from her face sets resonance. A VOCO switch sings the transcript back in a robot voice, and a gate chops the sound. The hair gathers into bundles that fold into a saw or square wave and sink toward the finger. What she seems to say slams across the screen in giant letters and is written out in letters on a line at the bottom. A red button records eight seconds of her as a video to save or post to X.">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#050506;--ink:#f1f1ef;--dim:#8f8f92;--line:#29292c}
@@ -70,7 +70,7 @@ label:has(input:not([type=range]):focus-visible){outline:1px solid var(--ink);ou
 #take video{width:100%;height:100%;object-fit:contain;display:block}
 #pl{position:absolute;inset:0;width:100%;border:0;background:none;color:var(--ink);cursor:pointer;display:grid;place-items:center}#pl svg{width:64px;height:64px;opacity:0;transition:opacity .2s}#pl.p svg{opacity:1}
 #msg{position:absolute;left:12px;right:12px;bottom:14px;margin:0;text-align:center;font-size:13px;line-height:1.4}#msg span{background:#050506d9;padding:3px 8px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
-.taken form{opacity:.3}.taken #post,body:not(.taken) #save{display:none!important}
+.taken form{opacity:.3}body:not(.taken) :is(#post,#save){display:none!important}
 @media(max-width:480px){form{gap:6px;justify-content:space-between}.tg{padding:0 11px;gap:6px}}
 @media(max-width:480px){fieldset label{width:46px}.tg{padding:0 9px}}
 @media(max-width:374px){form{padding:0 8px;gap:3px}fieldset label{width:36px}.tg{padding:0 6px;gap:3px}}
@@ -85,15 +85,15 @@ label:has(input:not([type=range]):focus-visible){outline:1px solid var(--ink);ou
 #post,#save{position:relative;flex:none;height:44px;padding:0 13px;display:flex;align-items:center;font-size:12px;font-weight:500;color:#050506;text-decoration:none;z-index:0}
 #post::before,#save::before{content:"";position:absolute;inset:9px 0;border-radius:13px;background:var(--ink);z-index:-1}
 #post[aria-disabled]{color:#77777b}#post[aria-disabled]::before{background:none;border:1px solid #4a4a4e}
-#save{border:0;background:none;font-family:inherit;cursor:pointer;padding:0 18px}
+#save{border:0;background:none;font-family:inherit;cursor:pointer;padding:0 14px;color:var(--ink)}#save::before{background:none;border:1px solid #6a6a6e}.taken #line{gap:6px}.taken #clr{width:36px}
 </style>
 <style>#credit{flex:none;order:10;height:22px;margin:0;text-align:center;font-size:10px;line-height:16px;color:#77777b;white-space:nowrap}#credit a{display:inline-block;padding:0 10px 8px;color:var(--ink);text-underline-offset:2px}@media(pointer:coarse){#credit a{padding-block:4px 18px}#credit{line-height:14px}}</style>
 <p id="credit"><a href="../manual/">Manual</a>Concept &amp; Direction by aibadaisuke · Developed with Claude</p>
 <div id="line">
   <input id="say" type="text" maxlength="100" placeholder="Play, and she writes" aria-label="Transcript" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
   <button id="clr" type="button" aria-label="Clear"><svg viewBox="0 0 12 12"><path d="m1 1 10 10M11 1 1 11"/></svg></button>
-  <a id="post" target="_blank" rel="noopener" aria-disabled="true">Post to X</a>
   <button id="save" type="button">Save</button>
+  <a id="post" target="_blank" rel="noopener">Post to X</a>
 </div>
 <form id="ctl">
   <fieldset aria-label="Oscillator">
@@ -108,6 +108,7 @@ label:has(input:not([type=range]):focus-visible){outline:1px solid var(--ink);ou
 <script>
 {
 const $=i=>document.getElementById(i), cv=$('pad'), stage=$('stage');
+const SITE='https://aibadaisuke.github.io/HairSynth/';
 const cl=(v,a=0,b=1)=>v<a?a:v>b?b:v, mix=(a,b,t)=>a+(b-a)*t;
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* 調整用の数字：音域はギターの開放弦と同じE2〜E4、カットオフは母音が動く帯域 */
@@ -278,7 +279,7 @@ function coda(){ // 音の終わり
   V.end=t;if(word)word.rel=t}
 function saySync(){
   const s=$('say').value.trim(),p=$('post');$('clr').disabled=!$('say').value;
-  if(s){p.href='https://x.com/intent/post?text='+encodeURIComponent(s+' #HairSynth')+'&url='+encodeURIComponent('https://aibadaisuke.github.io/HairSynth/');p.removeAttribute('aria-disabled')}else{p.removeAttribute('href');p.setAttribute('aria-disabled','true')}
+  p.href='https://x.com/intent/post?text='+encodeURIComponent((s+' #HairSynth').trim())+'&url='+encodeURIComponent(SITE);
   clearTimeout(saySync.t);saySync.t=setTimeout(()=>{try{localStorage.hairsynthSay=$('say').value}catch(e){}},400)}
 try{$('say').value=fit100(localStorage.hairsynthSay||'')}catch(e){}
 $('say').addEventListener('input',saySync);$('clr').addEventListener('click',()=>{if(take)return discard();$('say').value='';V.end=-1e9;saySync()});saySync();
@@ -321,19 +322,28 @@ function finish(){
   shown=performance.now();const v=$('vid');v.src=take.u;v.play().catch(()=>{});$('pl').classList.toggle('p',v.paused);$('clr').disabled=false;$('clr').setAttribute('aria-label','Discard video')}
 function discard(){
   const v=$('vid');v.pause();v.removeAttribute('src');v.load();URL.revokeObjectURL(take.u);take=null;$('take').hidden=true;$('say').readOnly=false;$('ctl').inert=false;document.body.classList.remove('taken');$('clr').setAttribute('aria-label','Clear');saySync();wake();kick()}
+const phone=d=>matchMedia('(pointer:coarse)').matches&&navigator.canShare?.(d);
+async function postTake(e){ // スマホ：動画と言葉を共有メニューへ。PC：動画を保存し、言葉入りの投稿画面を開く
+  const f=take.f,text=($('say').value.trim()+' #HairSynth').trim()+'\n'+SITE,d={files:[f],text},v=$('vid');v.pause();
+  if(phone(d)){
+    e.preventDefault();const c=navigator.clipboard?.writeText(text).then(()=>true,()=>false);
+    try{const s=navigator.share(d);if(await c)hint('Text copied. If X leaves it out, paste it.');await s}catch(x){if(x.name!=='AbortError')hint('Sharing is not available here. Save the video, then attach it in X.')}
+    return}
+  if(!take.saved)await saveTake();
+  if(take)hint(f.type.includes('mp4')?'Attach the saved video to your post.':'Attach the saved video to your post. X may not accept WebM.')}
 async function saveTake(){
   const f=take.f,v=$('vid');hint('');
   try{
-    if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){v.pause();await navigator.share({files:[f]});return}
+    if(phone({files:[f]})){v.pause();await navigator.share({files:[f]});return}
   }catch(e){if(e.name==='AbortError')return}
   if(window.claude?.use){
-    try{const d=await dl;if(d){await d.save({filename:f.name,data:f});return}}catch(e){}
+    try{const d=await dl;if(d){await d.save({filename:f.name,data:f});if(take)take.saved=true;return}}catch(e){}
     hint('Saving is not available here. Open this page in Safari or Chrome.');return}
-  const a=document.createElement('a');a.href=take.u;a.download=f.name;document.body.append(a);a.click();a.remove()}
+  const a=document.createElement('a');a.href=take.u;a.download=f.name;document.body.append(a);a.click();a.remove();take.saved=true}
 if(MIME){
   $('rec').hidden=false;
   $('rec').addEventListener('click',()=>{if(!rc)arm();else if(rc.on)cutRec();else drop()});
-  $('save').addEventListener('click',saveTake);
+  $('save').addEventListener('click',saveTake);$('post').addEventListener('click',postTake);
   $('pl').addEventListener('click',()=>{if(performance.now()-shown<900)return;const v=$('vid');v.paused?v.play().catch(()=>hint('This video cannot be played here.')):v.pause()});
   for(const n of['play','pause'])$('vid').addEventListener(n,()=>$('pl').classList.toggle('p',$('vid').paused));
 }
