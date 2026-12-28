@@ -43,7 +43,7 @@ h1{position:absolute;left:12px;top:9px;margin:0;font-size:11px;font-weight:500}
   <button id="go">Start</button>
   <p id="cue" hidden><svg viewBox="0 0 12 13"><path d="M0 0h4v13H0zM8 0h4v13H8z"/></svg>Play to rec</p>
   <div id="take" hidden><video id="vid" playsinline></video><button id="pl" type="button" hidden>Tap to stop</button>
-    <div id="menu"><button id="thumb" type="button" aria-label="Play video"><canvas id="still"></canvas><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="31" fill="#050506b8"/><path d="M25 19v26l22-13z" fill="#f1f1ef"/></svg></button><p id="head"></p><p id="talk"></p><button id="play" type="button">Play video</button><button id="save" type="button">Save</button><a id="post" target="_blank" rel="noopener">Post to X</a><button id="close" type="button"><span id="gone"><svg viewBox="0 0 13 13"><path d="M1 3h11M4.5 3V1h4v2M2.5 3l.6 9h6.8l.6-9"/></svg>Discard</span><span id="back"><svg viewBox="0 0 13 13"><path d="m2 2 9 9M11 2l-9 9"/></svg>Close</span></button><p id="msg" role="status"></p></div></div>
+    <div id="menu"><div id="shot" role="button" tabindex="0" aria-label="Play video"><canvas id="still"></canvas><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="31" fill="#050506b8"/><path d="M25 19v26l22-13z" fill="#f1f1ef"/></svg></div><p id="ask">Save this video?</p><p id="talk"></p><button id="save" type="button">Save</button><a id="post" target="_blank" rel="noopener">Post to X</a><button id="close" type="button"><span id="gone"><svg viewBox="0 0 13 13"><path d="M1 3h11M4.5 3V1h4v2M2.5 3l.6 9h6.8l.6-9"/></svg>Discard</span><span id="back"><svg viewBox="0 0 13 13"><path d="m2 2 9 9M11 2l-9 9"/></svg>Close</span></button><p id="msg" role="status"></p></div></div>
 </main>
 <style>
 form{flex:none;height:44px;border-top:1px solid var(--line);display:flex;align-items:center;gap:16px;padding:0 12px}
@@ -74,23 +74,22 @@ label:has(input:not([type=range]):focus-visible){outline:1px solid var(--ink);ou
 #pl{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);height:44px;padding:0 20px;border:1px solid #6a6a6e;border-radius:22px;background:#0f0f11e0;color:var(--ink);font:inherit;font-size:14px;font-weight:500;cursor:pointer}
 #menu{position:absolute;inset:0;padding:16px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;animation:rise .35s both}@keyframes rise{from{opacity:0}}
 #menu>*{width:100%;max-width:340px;margin:0;text-align:center}
-#menu #thumb{width:auto;max-width:100%;height:auto;flex:0 1 min(42%,340px);min-height:60px;border:0;border-radius:14px;padding:0;grid-template:100%/auto}#menu #still{display:block;width:auto;max-width:100%;height:100%;border-radius:14px;box-shadow:0 0 0 1px #3a3a3e}
-#head{display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px;font-weight:500;margin-bottom:4px!important}#head i{width:9px;height:9px;border-radius:50%;background:#e2625c}
+#menu #shot{position:relative;flex:none;max-width:none;border-radius:14px;box-shadow:0 0 0 1px #3a3a3e;cursor:pointer;transition:box-shadow .16s}#still{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:14px}
+#shot svg{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;transition:transform .16s}#ask{font-size:20px;font-weight:500;line-height:1.3;margin:6px 0 4px!important}
 #menu button,#menu #post{display:grid;place-items:center;flex:none;height:54px;padding:0;border:1px solid #6a6a6e;border-radius:27px;background:none;color:var(--ink);font:500 18px/1 "IBM Plex Sans","Helvetica Neue",Arial,sans-serif;text-decoration:none;cursor:pointer}
 #menu #post{height:62px;border-radius:31px;font-size:21px}
-@media(max-height:479px){#menu{display:grid;grid-template-columns:auto minmax(0,300px);grid-auto-rows:auto;align-content:center;justify-content:center;column-gap:24px;row-gap:8px;padding:10px 20px}#menu #thumb{grid-row:1/span 5;height:auto;grid-template:auto/auto;align-self:center}#menu #still{height:auto;max-height:calc(100vh - 160px);max-width:44vw}#menu button,#menu #post{height:46px}#head{margin:0!important}}
+@media(max-height:479px){#menu{display:grid;grid-template-columns:auto minmax(0,300px);grid-auto-rows:auto;align-content:center;justify-content:center;column-gap:24px;row-gap:8px;padding:10px 20px}#menu #shot{grid-row:1/span 5;align-self:center}#ask{margin:0!important}#menu button,#menu #post{height:46px}}
 #talk{font-size:15px;line-height:1.45;overflow-wrap:anywhere;color:var(--ink);max-height:5.8em;overflow:hidden}#talk span{color:#a5a5a9}
 #msg{font-size:14px;line-height:1.45;color:var(--ink)}#msg:empty{display:none}
 #menu button{gap:8px}#menu #close{display:flex;align-items:center;justify-content:center}#close span{display:flex;align-items:center;gap:9px}#close svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 #menu.one #back,#menu:not(.one) #gone{display:none}
 /* 触れたときの反応 */
-#menu :is(#play,#save,#close,#post),#pl{transition:background-color .16s,border-color .16s,color .16s,transform .16s}#thumb,#thumb svg,#rec svg{transition:transform .16s,box-shadow .16s}
-@media(hover:hover){#menu :is(#play,#save,#close,#post):hover,#pl:hover{background:var(--ink);border-color:var(--ink);color:#050506}#menu :is(#play,#save,#close,#post):hover{transform:scale(1.03)}
-#thumb:hover{box-shadow:0 0 0 2px var(--ink)}#thumb:hover svg{transform:scale(1.15)}#rec:hover svg{transform:scale(1.12)}}
-#menu :is(#play,#save,#close,#post).hit,#pl.hit{background:var(--ink);border-color:var(--ink);color:#050506}#menu :is(#play,#save,#close,#post).hit{transform:scale(.97)}
+#menu :is(#save,#close,#post),#pl{transition:background-color .16s,border-color .16s,color .16s,transform .16s}#rec svg{transition:transform .16s}
+@media(hover:hover){#menu :is(#save,#close,#post):hover,#pl:hover{background:var(--ink);border-color:var(--ink);color:#050506}#menu :is(#save,#close,#post):hover{transform:scale(1.03)}
+#menu #shot:hover{box-shadow:0 0 0 2px var(--ink)}#shot:hover svg{transform:scale(1.12)}#rec:hover svg{transform:scale(1.12)}}
+#menu :is(#save,#close,#post).hit,#pl.hit{background:var(--ink);border-color:var(--ink);color:#050506}#menu :is(#save,#close,#post).hit{transform:scale(.97)}
 @media(prefers-reduced-motion:reduce){#menu *,#pl,#rec svg{transition:none!important;transform:none}#pl{transform:translateX(-50%)!important}}
 .taken #ctl{display:none}.taken #clr{display:none}
-#thumb{position:relative;display:grid;place-items:center;flex:none}#thumb svg{position:absolute;width:52px;height:52px;pointer-events:none}
 @media(max-width:480px){form{gap:6px;justify-content:space-between}.tg{padding:0 11px;gap:6px}}
 @media(prefers-reduced-motion:reduce){#menu{animation:none}}
 @media(max-width:480px){fieldset label{width:46px}.tg{padding:0 9px}}
@@ -307,7 +306,7 @@ const MIME=window.MediaRecorder&&HTMLCanvasElement.prototype.captureStream?TYPES
 let rc=null,take=null,dl=null,shown=0,lite=false; // lite=この端末には重かったので、録画中も画面と同じ細かさで描く
  // rc=進行中の録画 take=録れた動画
 const mark=t=>{$('rec').dataset.s=t;$('rec').setAttribute('aria-label',t==='on'?'Stop recording':t?'Cancel recording':'Record video')};
-const hint=t=>{$('msg').textContent=t||''};
+const hint=t=>{$('msg').textContent=t||'';fit()};
 function arm(){
   wake();if(!A||!R)return;
   const k=document.createElement('canvas'),z=Math.min(1080/Math.min(W,H),1920/Math.max(W,H),3);k.width=Math.round(W*z/2)*2;k.height=Math.round(H*z/2)*2;
@@ -337,12 +336,17 @@ function finish(){
   const d=new Date(),p=n=>String(n).padStart(2,'0');
   take={f:new File([b],`HairSynth_${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}.${type.includes('mp4')?'mp4':'webm'}`,{type}),u:URL.createObjectURL(b)};
   $('say').value=head100(text);saySync();$('say').readOnly=true;document.body.classList.add('taken');$('take').hidden=false;shown=performance.now();$('vid').src=take.u;menu(1)}
-/* 確認：1=再生か保存を選ぶ 2=保存したので投稿できる */
+/* 確認：1=保存するかを尋ねる 2=保存したので投稿できる */
 function menu(n,err){
   take.n=n;const v=$('vid');v.pause();v.hidden=true;$('pl').hidden=true;$('menu').hidden=false;hint('');
-  $('head').innerHTML=n===1?'<i></i>Recorded':'';$('head').hidden=n>1;$('play').hidden=$('save').hidden=n>1;$('post').hidden=$('talk').hidden=n<2;$('menu').className=n===1?'one':'';
+  $('ask').hidden=$('save').hidden=n>1;$('post').hidden=$('talk').hidden=n<2;$('menu').className=n===1?'one':'';
   if(n>1){const w=words_();$('talk').textContent=w[0];const e=document.createElement('span');e.textContent=(w[0]?' ':'')+w[1];$('talk').append(e);$('post').href='https://x.com/intent/post?text='+encodeURIComponent(w.join(' ').trim())+'&url='+encodeURIComponent(SITE)}
-  if(err)hint(err)}
+  if(err)hint(err);fit()}
+function fit(){ // 小さな絵の大きさは、残った場所から数字で決める（ブラウザーごとの計算の違いに頼らない）
+  const m=$('menu'),c=$('shot'),p=$('still');if(!take||m.hidden)return;c.style.width=c.style.height='0px';
+  const w=m.clientWidth,h=m.clientHeight,r=p.width/p.height,side=innerHeight<480;let k;
+  if(side)k=Math.min(h-24,(w-364)/r);else{const o=[...m.children].filter(e=>e!==c&&e.offsetHeight),u=o.reduce((a,e)=>a+e.offsetHeight+12,0);k=Math.min(h-32-u,340,h*.5,Math.min(w-40,340)/r)}
+  k=Math.max(k,40);c.style.height=Math.round(k)+'px';c.style.width=Math.round(k*r)+'px'}
 const words_=()=>{const t=$('say').value.trim();return[t?`She talks “${t}”`:'','#HairSynth']};
 function playTake(){const v=$('vid');v.hidden=false;$('menu').hidden=true;$('pl').hidden=false;v.currentTime=0;v.play().catch(()=>{if(take)menu(take.n,'This video cannot be played here.')})}
 function discard(){
@@ -369,8 +373,9 @@ if(MIME){
   $('rec').hidden=false;
   $('rec').addEventListener('click',()=>{if(!rc)arm();else if(rc.on)cutRec();else drop()});
   const tap=(ids,f)=>{for(const i of ids)$(i).addEventListener('click',e=>{if(!take||performance.now()-shown<700)return e.preventDefault();f(e)})}; // 弾いていた勢いの指では押されない
-  tap(['save'],saveTake);tap(['post'],postTake);tap(['play','thumb'],playTake);tap(['close'],discard);tap(['pl'],()=>menu(take.n));
-  for(const i of['play','save','close','post','pl']){const b=$(i);let t=0; // 指で押した瞬間も白くする。短いタップでも見えるよう少し残す
+  tap(['save'],saveTake);tap(['post'],postTake);tap(['shot'],playTake);tap(['close'],discard);tap(['pl'],()=>menu(take.n));
+  $('shot').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('shot').click()}});
+  for(const i of['save','close','post','pl']){const b=$(i);let t=0; // 指で押した瞬間も白くする。短いタップでも見えるよう少し残す
     b.addEventListener('pointerdown',()=>{clearTimeout(t);if(performance.now()-shown>=700)b.classList.add('hit')});
     for(const n of['pointerup','pointercancel','pointerleave'])b.addEventListener(n,()=>{clearTimeout(t);t=setTimeout(()=>b.classList.remove('hit'),160)})}
   $('vid').addEventListener('ended',()=>take&&menu(take.n));
@@ -641,6 +646,7 @@ function frame(t){
 }
 function kick(){if(!raf){last=performance.now();raf=requestAnimationFrame(frame)}}
 function size(){
+  fit();
   W=cv.clientWidth||1;H=cv.clientHeight||1;dpr=rc?.d||Math.min(devicePixelRatio||1,2);cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
   U0=cl(Math.min(W*.115,H*.075),18,64)*.667;cx=W/2;cy=H-U0*2.7; // 頭の高さは画面の約2割
   $('scale').innerHTML=Array.from({length:HIGH-LOW+1},(_,i)=>{const n=LOW+i,x=i/(HIGH-LOW)*100,w=[0,2,4,5,7,9,11].includes(n%12);return`<i${w?' class="w"':''} style="left:${x}%"></i>`+(n%12?'':`<b style="left:${x}%">C${n/12-1}</b>`)}).join('');
