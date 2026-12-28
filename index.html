@@ -36,7 +36,7 @@ h1{position:absolute;left:12px;top:9px;margin:0;font-size:11px;font-weight:500}
 .res #rr{color:#050506;background:var(--ink);box-shadow:0 0 0 3px var(--ink)}
 #scale i{position:absolute;bottom:0;width:1px;height:5px;background:#5a5a5e}#scale i.w{height:9px;background:#9a9a9e}
 #scale b{position:absolute;bottom:12px;font-weight:400;color:var(--dim);transform:translateX(-50%)}
-#go{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);height:44px;padding:0 24px;font:inherit;font-size:13px;font-weight:500;color:#050506;background:var(--ink);border:0;border-radius:22px;cursor:pointer}
+#go{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);height:44px;padding:0 24px;font:inherit;font-size:13px;font-weight:500;letter-spacing:.08em;text-indent:.08em;color:#050506;background:var(--ink);border:0;border-radius:22px;cursor:pointer}
 #go[hidden]{display:none}
 </style>
 <main id="stage">
@@ -45,12 +45,15 @@ h1{position:absolute;left:12px;top:9px;margin:0;font-size:11px;font-weight:500}
   <h1>Hair Synth</h1>
   <dl id="read"><dt>Pitch</dt><dd id="rp">–</dd><dt>Cutoff</dt><dd id="rc">–</dd><dt>Reso</dt><dd id="rr">–</dd></dl>
   <div id="scale"></div>
-  <button id="go">Start</button>
+  <button id="go">START</button>
+  <p id="cue" hidden><svg viewBox="0 0 12 13"><path d="M0 0h4v13H0zM8 0h4v13H8z"/></svg>Play to rec</p>
+  <div id="take" hidden><video id="vid" playsinline></video><button id="pl" type="button" hidden>Tap to stop</button>
+    <div id="menu"><div id="shot" role="button" tabindex="0" aria-label="Play video"><canvas id="still"></canvas><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="31" fill="#050506b8"/><path d="M25 19v26l22-13z" fill="#f1f1ef"/></svg></div><p id="ask">Save this video?</p><p id="talk"></p><button id="save" type="button">Save</button><a id="post" target="_blank" rel="noopener">Post to X</a><button id="close" type="button"><span id="gone">Discard</span><span id="back">Close</span></button><p id="msg" role="status"></p></div></div>
 </main>
 <style>
-form{flex:none;height:44px;border-top:1px solid var(--line);display:flex;align-items:center;gap:16px;padding:0 12px}
+form{flex:none;height:44px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:16px;padding:0 12px}
 form label{cursor:pointer;color:var(--dim)}
-form svg{width:22px;height:12px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round;display:block}
+form .st{width:16px;height:16px;fill:currentColor;stroke:none}form svg:not(.st){width:22px;height:12px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round;display:block}
 fieldset{border:0;margin:0;padding:0;display:flex;position:relative;flex:none}
 fieldset::before{content:"";position:absolute;inset:9px 0;border:1px solid #4a4a4e;border-radius:13px}
 fieldset::after{content:"";position:absolute;top:9px;bottom:9px;left:0;width:50%;background:var(--ink);border-radius:13px;transition:transform .16s}
@@ -63,12 +66,39 @@ fieldset label:has(input:checked){color:#050506}
 .tg:has(input:checked){color:#050506}.tg:has(input:checked)::before{background:var(--ink);border-color:var(--ink)}
 form{position:relative;z-index:0}
 label:has(input:not([type=range]):focus-visible){outline:1px solid var(--ink);outline-offset:-3px}
-.vol{flex:0 1 180px;margin-left:auto;position:relative}.vol span{position:absolute;left:0;right:0;top:6px;display:flex;justify-content:space-between;pointer-events:none}.vol output{color:var(--ink);font-variant-numeric:tabular-nums}
-input[type=range]{-webkit-appearance:none;appearance:none;background:none;width:100%;height:44px;padding-top:18px;margin:0;cursor:pointer;display:block}
-input[type=range]::-webkit-slider-runnable-track{height:1px;background:#5a5a5e}
-input[type=range]::-moz-range-track{height:1px;background:#5a5a5e}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:4px;height:13px;margin-top:-6px;background:var(--ink);border:0;border-radius:0}
-input[type=range]::-moz-range-thumb{width:4px;height:13px;background:var(--ink);border:0;border-radius:0}
+#gt{border:0;background:none;color:var(--dim);font:inherit;cursor:pointer}#gt svg:not(.st){width:19px;height:15px;stroke-width:1.5}
+#gt:not([data-g="0"]){color:#050506}#gt:not([data-g="0"])::before{background:var(--ink);border-color:var(--ink)}
+#rec{position:relative;flex:none;width:30px;height:44px;padding:0;border:0;background:none;color:var(--ink);cursor:pointer;display:grid;place-items:center}
+#rec svg:not(.st){width:26px;height:26px;stroke-width:2;overflow:visible}#rec[hidden]{display:none}#rec[data-s=arm],#rec[data-s=on]{color:#e2625c}
+#rec .o{stroke:#4a4a4e}#rec .r{stroke:currentColor;stroke-dasharray:1;stroke-dashoffset:1;transform:rotate(-90deg);transform-origin:50%}#rec .d,#rec .b{fill:currentColor;stroke:none}
+#rec .b,#rec[data-s=arm] .d{display:none}#rec[data-s=arm] .b{display:inline}#rec[data-s=arm] .o{stroke:currentColor}
+#rec[data-s=on] .d{animation:tally .5s steps(1) infinite}#rec[data-s=on] .r{stroke-dashoffset:0}@keyframes tally{50%{opacity:0}}
+#cue{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);margin:0;height:44px;padding:0 20px 0 17px;display:flex;align-items:center;gap:10px;border-radius:22px;background:#e2625c;color:#050506;font-size:17px;font-weight:500;white-space:nowrap}#cue[hidden]{display:none}#cue svg{width:12px;height:13px;fill:currentColor}
+#take{position:absolute;inset:0;background:#0f0f11}#take[hidden],#take [hidden]{display:none!important}main>#take{pointer-events:auto}
+#take video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;background:var(--bg)}
+#pl{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);height:44px;padding:0 20px;border:1px solid #6a6a6e;border-radius:22px;background:#0f0f11e0;color:var(--ink);font:inherit;font-size:14px;font-weight:500;cursor:pointer}
+#menu{position:absolute;inset:0;padding:16px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;animation:rise .35s both}@keyframes rise{from{opacity:0}}
+#menu>*{width:100%;max-width:340px;margin:0;text-align:center}
+#menu #shot{position:relative;flex:none;max-width:none;border-radius:14px;box-shadow:0 0 0 1px #3a3a3e;cursor:pointer;transition:box-shadow .16s}#still{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:14px}
+#shot svg{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;transition:transform .16s}#ask{font-size:20px;font-weight:500;line-height:1.3;margin:6px 0 4px!important}
+#menu button,#menu #post{display:grid;place-items:center;flex:none;height:54px;padding:0;border:1px solid #6a6a6e;border-radius:27px;background:none;color:var(--ink);font:500 18px/1 "IBM Plex Sans","Helvetica Neue",Arial,sans-serif;text-decoration:none;cursor:pointer}
+#menu #post{height:62px;border-radius:31px;font-size:21px}
+@media(max-height:479px){#menu{display:grid;grid-template-columns:auto minmax(0,300px);grid-auto-rows:auto;align-content:center;justify-content:center;column-gap:24px;row-gap:8px;padding:10px 20px}#menu #shot{grid-row:1/span 5;align-self:center}#ask{margin:0!important}#menu button,#menu #post{height:46px}}
+#talk{font-size:15px;line-height:1.45;overflow-wrap:anywhere;color:var(--ink);max-height:5.8em;overflow:hidden}#talk span{color:#a5a5a9}
+#msg{font-size:14px;line-height:1.45;color:var(--ink)}#msg:empty{display:none}
+#menu button{gap:8px}#menu #close{display:flex;align-items:center;justify-content:center}
+#menu.one #back,#menu:not(.one) #gone{display:none}
+/* 触れたときの反応 */
+#menu :is(#save,#close,#post),#pl{transition:background-color .16s,border-color .16s,color .16s,transform .16s}#rec svg{transition:transform .16s}
+@media(hover:hover){#menu :is(#save,#close,#post):hover,#pl:hover{background:var(--ink);border-color:var(--ink);color:#050506}#menu :is(#save,#close,#post):hover{transform:scale(1.03)}
+#menu #shot:hover{box-shadow:0 0 0 2px var(--ink)}#shot:hover svg{transform:scale(1.12)}#rec:hover svg{transform:scale(1.12)}}
+#menu :is(#save,#close,#post).hit,#pl.hit{background:var(--ink);border-color:var(--ink);color:#050506}#menu :is(#save,#close,#post).hit{transform:scale(.97)}
+@media(prefers-reduced-motion:reduce){#menu *,#pl,#rec svg{transition:none!important;transform:none}#pl{transform:translateX(-50%)!important}}
+.taken #ctl{display:none}.taken #clr{display:none}
+@media(max-width:480px){form{gap:6px;justify-content:space-between}.tg{padding:0 11px;gap:6px}}
+@media(prefers-reduced-motion:reduce){#menu{animation:none}}
+@media(max-width:480px){fieldset label{width:46px}.tg{padding:0 9px}}
+@media(max-width:374px){form{padding:0 8px;gap:3px}fieldset label{width:36px}.tg{padding:0 6px;gap:3px}}
 </style>
 <style>
 #line{flex:none;order:9;display:flex;align-items:center;gap:4px;height:44px;padding:0 12px;border-top:1px solid var(--line)}
@@ -77,37 +107,38 @@ input[type=range]::-moz-range-thumb{width:4px;height:13px;background:var(--ink);
 #clr{width:44px;height:44px;border:0;background:none;color:var(--dim);cursor:pointer;display:grid;place-items:center}
 #clr svg{width:12px;height:12px;stroke:currentColor;stroke-width:1.6}
 #clr:disabled{visibility:hidden}
-#post{position:relative;flex:none;height:44px;padding:0 13px;display:flex;align-items:center;font-size:12px;font-weight:500;color:#050506;text-decoration:none;z-index:0}
-#post::before{content:"";position:absolute;inset:9px 0;border-radius:13px;background:var(--ink);z-index:-1}
-#post[aria-disabled]{color:#77777b}#post[aria-disabled]::before{background:none;border:1px solid #4a4a4e}
 </style>
 <style>#credit{flex:none;order:10;height:22px;margin:0;text-align:center;font-size:10px;line-height:16px;color:#77777b;white-space:nowrap}#credit a{display:inline-block;padding:0 10px 8px;color:var(--ink);text-underline-offset:2px}@media(pointer:coarse){#credit a{padding-block:4px 18px}#credit{line-height:14px}}</style>
 <p id="credit"><a href="manual/">Manual</a>Concept &amp; Direction by aibadaisuke · Developed with Claude</p>
 <div id="line">
-  <input id="say" type="text" maxlength="240" placeholder="Play, and she writes" aria-label="Transcript" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+  <input id="say" type="text" maxlength="100" placeholder="Play, and she writes" aria-label="Transcript" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
   <button id="clr" type="button" aria-label="Clear"><svg viewBox="0 0 12 12"><path d="m1 1 10 10M11 1 1 11"/></svg></button>
-  <a id="post" target="_blank" rel="noopener" aria-disabled="true">Post to X</a>
 </div>
 <form id="ctl">
   <fieldset aria-label="Oscillator">
     <label title="Saw"><input type="radio" name="osc" id="sw" value="saw" aria-label="Saw" checked><svg viewBox="0 0 38 20"><path d="M1 18 19 2v16L37 2v16"/></svg></label>
     <label title="Square"><input type="radio" name="osc" id="sq" value="square" aria-label="Square"><svg viewBox="0 0 38 20"><path d="M1 18V2h18v16h18V2"/></svg></label>
   </fieldset>
-  <label class="tg"><input type="checkbox" id="nz"><svg viewBox="0 0 38 20"><path d="m1 10 3-7 3 14 3-10 3 7 3-13 3 17 3-13 3 9 3-11 3 14 3-10 3 3"/></svg>Noise</label>
-  <label class="vol"><span>Vol <output id="vo"></output></span><input type="range" id="vol" min="0" max="100" value="70"></label>
+  <label class="tg"><input type="checkbox" id="nz"><svg class="st" viewBox="0 0 16 16"><path d="M14 7.9a.95 .95 0 1 0 1.90 0a.95 .95 0 1 0-1.90 0M13.1 11.3a.95 .95 0 1 0 1.90 0a.95 .95 0 1 0-1.90 0M11 13.8a.95 .95 0 1 0 1.90 0a.95 .95 0 1 0-1.90 0M8.3 14.9a.95 .95 0 1 0 1.90 0a.95 .95 0 1 0-1.90 0M4.9 14.7a.95 .95 0 1 0 1.90 0a.95 .95 0 1 0-1.90 0M2.1 12.9a.95 .95 0 1 0 1.90 0a.95 .95 0 1 0-1.90 0M0.2 9.8a.95 .95 0 1 0 1.90 0a.95 .95 0 1 0-1.90 0M0.2 6.6a.95 .95 0 1 0 1.90 0a.95 .95 0 1 0-1.90 0M1.8 3.2a.95 .95 0 1 0 1.90 0a.95 .95 0 1 0-1.90 0M4.6 1.4a.95 .95 0 1 0 1.90 0a.95 .95 0 1 0-1.90 0M8.3 1.2a.95 .95 0 1 0 1.90 0a.95 .95 0 1 0-1.90 0M11.3 2.4a.95 .95 0 1 0 1.90 0a.95 .95 0 1 0-1.90 0M13 4.5a.95 .95 0 1 0 1.90 0a.95 .95 0 1 0-1.90 0M9.1 6.2a.89 .89 0 1 0 1.78 0a.89 .89 0 1 0-1.78 0M4.5 9.2a.86 .86 0 1 0 1.72 0a.86 .86 0 1 0-1.72 0M5.9 11.6a.97 .97 0 1 0 1.94 0a.97 .97 0 1 0-1.94 0M10.7 9a1.00 1.00 0 1 0 2.01 0a1.00 1.00 0 1 0-2.01 0M3.8 5.9a.75 .75 0 1 0 1.50 0a.75 .75 0 1 0-1.50 0M9.1 12.2a1.05 1.05 0 1 0 2.10 0a1.05 1.05 0 1 0-2.10 0M7.9 9.8a.93 .93 0 1 0 1.86 0a.93 .93 0 1 0-1.86 0M7.2 3.9a.82 .82 0 1 0 1.65 0a.82 .82 0 1 0-1.65 0M11.6 6.7a1.00 1.00 0 1 0 2.01 0a1.00 1.00 0 1 0-2.01 0"/></svg>Noise</label>
+  <label class="tg"><input type="checkbox" id="vc">VOCO</label>
+  <button class="tg" type="button" id="gt" data-g="0"></button>
+  <button type="button" id="rec" data-s="" aria-label="Record video" title="Record video" hidden><svg viewBox="0 0 26 26"><circle class="o" cx="13" cy="13" r="12"/><circle class="r" cx="13" cy="13" r="12" pathLength="1"/><circle class="d" cx="13" cy="13" r="7"/><path class="b" d="M8.4 7.5h3.4v11H8.4zM14.2 7.5h3.4v11h-3.4z"/></svg></button>
 </form>
+
 <script>
 {
 const $=i=>document.getElementById(i), cv=$('pad'), stage=$('stage');
+const SITE='https://aibadaisuke.github.io/HairSynth/';
 const cl=(v,a=0,b=1)=>v<a?a:v>b?b:v, mix=(a,b,t)=>a+(b-a)*t;
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* 調整用の数字：音域はギターの開放弦と同じE2〜E4、カットオフは母音が動く帯域 */
 const LOW=40,HIGH=64,FMIN=200,FMAX=5200,QMAX=24;
 const S={on:false,mode:'cut',x:.5,y:.6,cut:.5,res:.6};
 const note=()=>mix(LOW,HIGH,S.x), hz=()=>440*2**((note()-69)/12), cutoff=()=>FMIN*(FMAX/FMIN)**S.cut;
-const square=()=>$('sq').checked, noise=()=>$('nz').checked;
+const square=()=>$('sq').checked, noise=()=>$('nz').checked, voco=()=>$('vc').checked;
 
-/* ---------- 音：第一オシレーター＋ノイズ → 24dB/octローパス ＋ 第2フォルマント → 音量 ---------- */
+/* ---------- 音：第一オシレーター＋ノイズ → 24dB/octローパス ＋ 第2フォルマント ┐
+   VOCO：ノコギリ波か矩形波 → 3つのフォルマント（書き起こした文字が形を決める）→ きざみ → 音量 ---------- */
 let A=null;
 function init(){
   const C=window.AudioContext||window.webkitAudioContext;if(A||!C)return;
@@ -115,23 +146,83 @@ function init(){
   const c=new C({latencyHint:'interactive'}),gain=v=>{const n=c.createGain();n.gain.value=v;return n},flt=(t,q)=>{const f=c.createBiquadFilter();f.type=t;f.Q.value=q;return f};
   const o1=c.createOscillator(),o2=c.createOscillator(),n=c.createBufferSource(),b=c.createBuffer(1,c.sampleRate*4,c.sampleRate),d=b.getChannelData(0);
   o1.type='sawtooth';o2.type='square';for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;n.buffer=b;n.loop=true;
-  const g1=gain(0),g2=gain(0),gn=gain(0),bus=gain(1),f1=flt('lowpass',-3),f2=flt('lowpass',0),bp=flt('bandpass',7),bg=gain(0),vca=gain(0),vol=gain(.7),lim=c.createDynamicsCompressor(),an=c.createAnalyser();
+  const g1=gain(0),g2=gain(0),gn=gain(0),bus=gain(1),f1=flt('lowpass',-3),f2=flt('lowpass',0),bp=flt('bandpass',7),bg=gain(0),vca=gain(0),vol=gain(.78),gate=gain(1),lim=c.createDynamicsCompressor(),an=c.createAnalyser();
   lim.threshold.value=-8;lim.knee.value=6;lim.ratio.value=16;lim.attack.value=.002;lim.release.value=.12;
   o1.connect(g1).connect(bus);o2.connect(g2).connect(bus);n.connect(gn).connect(bus);
   bus.connect(f1).connect(f2).connect(vca);bus.connect(bp).connect(bg).connect(vca);
-  vca.connect(vol).connect(lim).connect(an).connect(c.destination);
-  o1.start();o2.start();n.start();A={c,o1,o2,g1,g2,gn,f1,f2,bp,bg,vca,vol,an};
-  c.onstatechange=()=>{$('go').hidden=c.state==='running'};patch();
+  // VOCO
+  const o3=c.createOscillator(),o5=c.createOscillator(),s5=gain(0),sb=gain(1),eg=flt('highpass',.7),ed=gain(0),fg=[],ch=flt('lowpass',1),s3=gain(.5),s4=gain(.15),s1=gain(0),s2=gain(0),vs=gain(.5),asp=gain(0),asp2=gain(0),art=gain(0),voc=gain(0),nb=flt('bandpass',1.2),hiss=gain(0),fm=[9,13,14].map((k,i)=>{const f=flt('bandpass',k),g=gain([1,2.6,1.7][i]);fg.push(g);f.connect(g).connect(art);vs.connect(f);asp.connect(f);return f});
+  o3.type='sawtooth';o3.frequency.value=80;o3.start();o5.type='sawtooth';o5.detune.value=13;o5.start();o3.connect(s5).connect(sb);sb.connect(s3).connect(vs);o5.connect(s1);eg.frequency.value=2300;vs.connect(eg).connect(ed).connect(art);sb.connect(ch).connect(s4).connect(art);ch.frequency.value=420;o1.connect(s1).connect(vs);o2.connect(s2).connect(vs);n.connect(asp);n.connect(asp2);fm.forEach(f=>asp2.connect(f));n.connect(nb).connect(hiss).connect(voc);art.connect(voc).connect(gate);
+  vca.connect(gate).connect(vol).connect(lim).connect(an).connect(c.destination);
+  o1.start();o2.start();n.start();A={c,o1,o2,g1,g2,gn,f1,f2,bp,bg,vca,vol,an,o3,o5,s5,ed,fg,s1,s2,asp,asp2,art,voc,nb,hiss,fm,gate};
+  c.onstatechange=()=>{if(c.state==='interrupted')stale=true;$('go').hidden=c.state==='running'};patch();
 }
 const to=(p,v,t=.014)=>{const n=A.c.currentTime;if(t)p.setTargetAtTime(v,n,t);else{p.cancelScheduledValues(n);p.setValueAtTime(v,n)}};
-const wake=()=>{init();if(!A)return;if(A.c.state!=='running')A.c.resume().catch(()=>{});else $('go').hidden=true};
-function patch(){if(!A)return;to(A.g1.gain,square()?0:.46);to(A.g2.gain,square()?.36:0);to(A.gn.gain,noise()?.34:0);to(A.vol.gain,($('vol').value/100)**2*1.6)}
+let stale=false;
+function rebuild(){ // 報告上は動いていても、iPhoneでは無音のままのことがある
+  if(!stale||S.on||rc)return;stale=false;if(!A)return;
+  const c=A.c;c.onstatechange=null;A=null;tv=0;g0=gEnd=0;c.close().catch(()=>{});init();
+  setTimeout(()=>{if(A&&A.c.state!=='running')$('go').hidden=false},400)}
+const wake=()=>{rebuild();init();if(!A)return;if(A.c.state!=='running')A.c.resume().catch(()=>{});else $('go').hidden=true};
+function patch(){if(!A)return;dryLevel();to(A.g1.gain,square()?0:.46);to(A.g2.gain,square()?.36:0);to(A.gn.gain,noise()?.34:0);const Q=square();to(A.s1.gain,Q?0:1.15);to(A.s2.gain,Q?1:0);to(A.s5.gain,Q?0:1);to(A.ed.gain,Q?.3:.4);A.fg.forEach((g,i)=>to(g.gain,(Q?[1,2.6,1.6]:[.95,2.6,2.1])[i]));to(A.voc.gain,voco()?VOX:0,.03);to(A.asp2.gain,voco()&&noise()?.5:0,.02)}
+function dryLevel(first){ // VOCO中は元の音を完全に黙らせ、声だけにする
+  const p=A.vca.gain,now=A.c.currentTime,lv=S.on&&!voco()?10**(-S.res*QMAX*.2/20):0;
+  p.cancelScheduledValues(now);p.setTargetAtTime(lv,now,lv?.01:voco()?.003:.08)}
 function voice(first){ // first=触れた瞬間：前の音からずり上がらないよう即座に合わせる
   if(!A)return;const t=first?0:undefined,h=hz(),f=cutoff();
-  to(A.o1.frequency,h,t);to(A.o2.frequency,h,t);to(A.f1.frequency,f,t);to(A.f2.frequency,f,t);
+  to(A.o1.frequency,h,t);to(A.o2.frequency,h,t);to(A.o3.frequency,h/2,t);to(A.o5.frequency,h,t);to(A.f1.frequency,f,t);to(A.f2.frequency,f,t);
   to(A.bp.frequency,cl(f*mix(2.7,1.5,S.cut),500,4200),t);to(A.bg.gain,S.res*.75); // 口の中の2つめの響き
-  to(A.f2.Q,S.res*QMAX);to(A.vca.gain,S.on?10**(-S.res*QMAX*.36/20):0,S.on?.01:.08);
+  to(A.f2.Q,S.res*QMAX);A.fm.forEach((f,i)=>to(f.Q,[6,9,10][i]*(1+S.res*1.1))); // レゾナンスで声が金属的になる
+  dryLevel(first);
 }
+
+/* ---------- VOCO：文字 → 口の中の響き。[F1,F2,F3, 声の大きさ] ---------- */
+const VOX=2.7,FM={u:[320,800,2300,.85],o:[480,900,2450,.8],a:[760,1250,2600,1.15],e:[480,1950,2600,.95],i:[290,2300,3000,.62],m:[250,1000,2200,.5],
+  w:[290,650,2200,.8,.05],y:[270,2250,2950,.8,.05],r:[420,1250,1600,.75,.06],l:[350,1100,2700,.55,.055],n:[270,1500,2500,.45,.06],g_:[270,1900,2600,.45,.09],
+  b:[220,800,2300,0,.028],d:[250,1750,2650,0,.028],g:[250,2150,2450,0,.032],z:[270,1700,2500,.35,.08],
+  h:[0,0,0,0,.07],s:[270,1700,2500,0,.095],S:[270,1900,2500,0,.105],f:[270,1100,2300,0,.085],p:[300,800,2300,0,.05],t:[300,1750,2600,0,.05]};
+const HISS={b:[900,.5,.01],d:[3600,.5,.012],g:[2100,.5,.014],p:[1000,.8,.018],t:[4200,.8,.022],s:[6200,.8,0],S:[3000,.9,0],z:[5600,.45,0],f:[7200,.35,0]}; // [高さ,強さ,破裂の長さ]
+let tv=0;
+function speak(str,fresh){
+  if(!A)return;const now=A.c.currentTime;
+  for(const p of[A.art.gain,A.asp.gain,A.hiss.gain,A.nb.frequency,...A.fm.map(f=>f.frequency)])p.cancelScheduledValues(now);
+  A.asp.gain.setTargetAtTime(0,now,.01);A.hiss.gain.setTargetAtTime(0,now,.008);tv=now;let pop=false;
+  const L=str.trim().toLowerCase().replace('sh','S').replace('ng','_');
+  for(let i=0;i<L.length;i++){
+    const k=L[i]==='_'?'g_':L[i],f=FM[k];if(!f)continue;const nx=FM[L[i+1]],h=HISS[k],len=f[4]||0;
+    const F=k==='h'?(nx||FM.a):f;
+    if(fresh&&!i&&nx){
+      const hold=h||k==='h'?.016:len*.7;A.fm.forEach((b,j)=>b.frequency.setValueAtTime(F[j],now));
+      A.art.gain.setTargetAtTime(nx[3]*(h||k==='h'?.8:.65),now,.003);tv+=hold;
+      A.art.gain.setTargetAtTime(nx[3]*1.6,tv,.006);A.art.gain.setTargetAtTime(nx[3],tv+.05,.05);pop=true;continue}if(fresh&&!i)A.fm.forEach((b,j)=>b.frequency.setValueAtTime(F[j],now));A.fm.forEach((b,j)=>b.frequency.setTargetAtTime(F[j],tv,k==='h'||!f[3]?.006:.02)); // 子音の位置から次の母音へ、響きが滑る
+    if(!pop)A.art.gain.setTargetAtTime(k==='h'?1:f[3],tv,f[3]?.012:.005);pop=false;
+    if(k==='h'){A.asp.gain.setTargetAtTime(1.3,tv,.01);A.asp.gain.setTargetAtTime(0,tv+len*.8,.015)}
+    if(h){const t0=h[2]?tv+len-h[2]:tv;A.nb.frequency.setValueAtTime(h[0],t0);A.hiss.gain.setTargetAtTime(h[1],t0,h[2]?.002:.012);A.hiss.gain.setTargetAtTime(0,h[2]?t0+h[2]:tv+len*.85,.01)}
+    tv+=len}
+}
+let cut=false;
+function hush(){if(!A)return;const now=A.c.currentTime,t=cut?Math.max(tv+.03,now+.004):Math.max(tv,now)+.01; // 予約済みの音量変化も消して、離したあとに鳴り直さないように
+  for(const p of[A.art.gain,A.hiss.gain,A.asp.gain]){p.cancelScheduledValues(t);p.setTargetAtTime(0,t,cut?.014:p===A.art.gain?.045:.01)}cut=false}
+
+/* ---------- きざみ（GATE）：テンポ120。触れた瞬間から数え始めるので、1発目は必ず鳴る ---------- */
+const GN=['off','1/16','1/16 swing','1/32'],GP=[0,.25,.25,.125],GS=[[],[[0,.069],[.125,.069]],[[0,.105],[1/6,.045]],[[0,.034],[.0625,.034]]]; // GP=ひと組の長さ GS=[鳴り始め,長さ]。跳ねは2:1
+let GT=0,g0=0,gn=0,gEnd=0; // gn=次に予約する組の番号
+function gateTick(){
+  if(!A||!GT)return;const c=A.c.currentTime,d=GP[GT],p=A.gate.gain;if(!S.on&&c>gEnd)return;
+  gn=Math.max(gn,Math.floor((c-g0)/d));
+  while(g0+gn*d<c+.09){for(const[a,l]of GS[GT]){const t=g0+gn*d+a;if(t+l<c)continue;p.setTargetAtTime(1,Math.max(c,t),.0018);p.setTargetAtTime(0,t+l,Math.min(.007,l*.13))}gn++}
+}
+function gateStart(){if(!A)return;const c=A.c.currentTime,p=A.gate.gain;p.cancelScheduledValues(c);g0=c;gn=0;if(GT)gateTick();else p.setTargetAtTime(1,c,.003)}
+setInterval(gateTick,25);
+const gatePulse=()=>{if(!GT||!S.on||!A||calm)return 1;const t=(A.c.currentTime-g0)%GP[GT],[a,b]=GS[GT],u=t>=b[0]?(t-b[0])/(GP[GT]-b[0]):t/b[0];return 1-[0,.42,.5,.22][GT]*(1-Math.exp(-u*3.2))}; // 髪の震え。明るさは変えない
+const head=(x,y=12.4)=>`<ellipse cx="${x}" cy="${y}" rx="2.5" ry="1.8" transform="rotate(-20 ${x} ${y})" fill="currentColor"/>`,
+  one=n=>head(6.6)+'<path d="M8.9 11.8V1.2'+[0,1,2].slice(0,n).map(i=>`M8.9 ${1.2+i*2.9}c.4 2.2 4.4 2 4 5.2`).join('')+'"/>',
+  GI=[one(2),one(2),head(3.6)+head(13.6)+'<path d="M5.9 11.8V5.2h10v6.6M5.9 7.8h10"/><path d="M9.3.8h2.6l-1.3 1.3q1.5.1 1.3 1.1t-2.6.6" stroke-width="1"/>',one(3)];
+function setGate(n){
+  GT=n;const b=$('gt');b.dataset.g=n;b.setAttribute('aria-label','Gate '+GN[n]);b.title='Gate '+GN[n];
+  b.innerHTML='<svg viewBox="0 0 19 15">'+GI[n]+'</svg>Gate';
+  gateStart()}
+$('gt').addEventListener('click',()=>{wake();setGate((GT+1)%4);save()});
 
 /* ---------- パッド：指は1本だけ。横=音程、縦=カットオフ。顔に触れて始めたときだけ、縦=レゾナンス（どちらも画面全面） ---------- */
 let pid=null;
@@ -142,8 +233,8 @@ function set(x,y,first){
 }
 function at(e,first){const b=cv.getBoundingClientRect(),x=(e.clientX-b.left)/b.width,y=1-(e.clientY-b.top)/b.height;if(first){S.mode=onFace(e.clientX-b.left,e.clientY-b.top)?'res':'cut';S.x0=x;S.y0=y}set(x,y,first)}
 const onFace=(x,y)=>((x-cx)/Math.max(U0*1.2,38))**2+((y-cy)/Math.max(U0*1.5,48))**2<1; // 指でも狙える大きさにしておく
-function press(){if(!S.on)onset=true;$('say').blur();S.on=true;stage.classList.add('on')}
-function release(){if(!S.on)return;coda();S.on=false;stage.classList.remove('on','res');voice();save();kick()}
+function press(){if(rc&&!rc.on)roll();if(!S.on){onset=true;gateStart()}$('say').blur();S.on=true;stage.classList.add('on')}
+function release(){if(!S.on)return;coda();S.on=false;hush();if(A)gEnd=A.c.currentTime+.3;stage.classList.remove('on','res');voice();save();kick()}
 const NOTE=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
 function show(){
   const n=note(),r=Math.round(n),c=Math.round((n-r)*100),f=cutoff();
@@ -152,64 +243,160 @@ function show(){
   stage.classList.toggle('res',S.on&&S.mode==='res');
   $('hx').style.transform=`translateY(${(1-S.y)*H}px)`;$('hy').style.transform=`translateX(${S.x*W}px)`;
 }
-cv.addEventListener('pointerdown',e=>{if(pid!==null||e.button>0)return;e.preventDefault();pid=e.pointerId;try{cv.setPointerCapture(pid)}catch(_){}wake();press();at(e,true)});
+cv.addEventListener('pointerdown',e=>{if(pid!==null||e.button>0)return;e.preventDefault();pid=e.pointerId;try{cv.setPointerCapture(pid)}catch(_){}wake();press();at(e,true);talk(performance.now())});
 cv.addEventListener('pointermove',e=>{if(e.pointerId===pid)at(e);else if(pid===null){const b=cv.getBoundingClientRect();cv.style.cursor=onFace(e.clientX-b.left,e.clientY-b.top)?'ns-resize':''}});
 for(const n of['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(n,e=>{if(e.pointerId!==pid)return;pid=null;wake();release()});
 for(const n of['touchstart','touchmove'])cv.addEventListener(n,e=>e.cancelable&&e.preventDefault(),{passive:false});
 for(const n of['gesturestart','dblclick','contextmenu'])document.addEventListener(n,e=>e.preventDefault());
 const keys=new Set(),AR={ArrowUp:[0,1],ArrowDown:[0,-1],ArrowLeft:[-1,0],ArrowRight:[1,0]};
 addEventListener('keydown',e=>{
+  if(take)return;
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   if(e.target.id==='say')return;
-  const id={1:'sw',2:'sq',3:'nz'}[e.key];if(id){$(id).checked=id==='nz'?!$(id).checked:true;demo=1;sync();return}
-  if(document.activeElement===cv&&AR[e.key]){e.preventDefault();if(pid!==null||e.repeat)return;const f=!S.on;keys.add(e.key);wake();press();if(f){S.mode='cut';set(S.x,S.y,true)}}
+  if(e.key==='5'){wake();setGate((GT+1)%4);save();return}
+  const id={1:'sw',2:'sq',3:'nz',4:'vc'}[e.key];if(id){$(id).checked=/nz|vc/.test(id)?!$(id).checked:true;if(id!=='vc')demo=1;sync();return}
+  if(document.activeElement===cv&&AR[e.key]){e.preventDefault();if(pid!==null||e.repeat)return;const f=!S.on;keys.add(e.key);wake();press();if(f){S.mode='cut';set(S.x,S.y,true);talk(performance.now())}}
 });
 addEventListener('keyup',e=>{if(keys.delete(e.key)&&!keys.size&&pid===null)release()});
 const stop=()=>{pid=null;keys.clear();release()};
 addEventListener('blur',stop);
-document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();A?.c.suspend()}else A?.c.resume().catch(()=>{})});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stale=true;stop();if(rc)rc.on?cutRec():drop();A?.c.suspend()}else A?.c.resume().catch(()=>{})});
 $('go').addEventListener('click',wake);
 
 /* ---------- 設定 ---------- */
 let demo=0;
-try{const d=JSON.parse(localStorage.hairsynth3||'{}');if(d.sq)$('sq').checked=true;$('nz').checked=!!d.nz;if('vol'in d)$('vol').value=d.vol;if(d.res>=0)S.res=cl(d.res)}catch(e){}
-function save(){try{localStorage.hairsynth3=JSON.stringify({sq:square(),nz:noise(),vol:+$('vol').value,res:S.res})}catch(e){}}
-function sync(){$('vo').textContent=$('vol').value;patch();save();kick()}
+try{const d=JSON.parse(localStorage.hairsynth3||'{}');if(d.sq)$('sq').checked=true;$('nz').checked=!!d.nz;$('vc').checked=!!d.vc;GT=GP[d.g2]?d.g2:0;if(d.res>=0)S.res=cl(d.res)}catch(e){}
+function save(){try{localStorage.hairsynth3=JSON.stringify({sq:square(),nz:noise(),vc:voco(),g2:GT,res:S.res})}catch(e){}}
+function sync(){patch();save();kick()}
+setGate(GT);
 
 /* ---------- 書き起こし：音のパラメータを、聞こえそうな綴りにこじつける ----------
-   母音=カットオフ（口の開き） 子音=音の出だし（波形・ノイズ・音程） 大文字=高い音 r=レゾナンスの動き */
+   母音=カットオフ（口の開き） 子音=音の出だし（波形・ノイズ・音程） 大文字=高い音 r=顔を上下に揺らしたとき */
 const VOWEL=[[.07,'m'],[.27,'u'],[.46,'o'],[.68,'a'],[.85,'e'],[9,'i']];
 const HEAD_={saw:['w','y','l','n'],sq:['b','d','g','z'],noise:['h','f','s','sh']};
-const TMAX=240;let onset=false,V={v:'',t0:0,t:0,n:0,res:0,end:-1e9};
-const vowelNow=()=>{const c=S.cut;for(const[m,v]of VOWEL)if(c<m+(v===V.v?.025:0))return v}; // 境目でちらつかないよう少し粘る
-function write(s){const i=$('say');i.value=(i.value+(S.x>.66?s.toUpperCase():s)).slice(-TMAX).trimStart();i.scrollLeft=i.scrollWidth;saySync();caption(s)}
+const TMAX=100;let onset=false,V={v:'',t0:0,t:0,n:0,res:0,end:-1e9};
+const vowelNow=()=>{const c=S.mode==='res'?S.res:S.cut;for(const[m,v]of VOWEL)if(c<m+(v===V.v?.025:0))return v}; // 境目でちらつかないよう少し粘る
+const fit100=t=>{if(t.length<=TMAX)return t.trimStart();const c=t.slice(-TMAX),k=c.indexOf(' ');return(t.at(-TMAX-1)===' '||k<0||k>TMAX-3?c:c.slice(k)).trimStart()}; // 古い単語から丸ごと忘れる
+/* 口の形：[開き, すぼめ(+)／横に引く(−)] */
+const LIP={m:[0,0],u:[.24,1],o:[.58,.62],a:[1,0],e:[.46,-.5],i:[.2,-.85]};let lip={v:'m',t:0};
+const mouth=()=>{const n=performance.now();return n<lip.t?LIP[lip.v]:S.on&&LIP[V.v]||LIP.m};
+function write(s,fresh,mute){
+  const g=s.match(/[wybpm]/)?.[0];if(g)lip={v:{w:'u',y:'i'}[g]||'m',t:performance.now()+75}; // 子音で一瞬だけ形をつくる
+  if(rc?.on&&!rc.end)rc.text+=S.x>.66?s.toUpperCase():s;
+  if(!mute)speak(s,fresh);const i=$('say');if(s[0]===' '&&/ $/.test(i.value))s=s.slice(1);i.value=fit100(i.value+(S.x>.66?s.toUpperCase():s));i.scrollLeft=i.scrollWidth;saySync();caption(s)}
 function talk(t){
   if(!S.on)return;
   if(onset){onset=false;const gap=t-V.end>320&&$('say').value,k=noise()?'noise':square()?'sq':'saw',v=(V.v='',vowelNow());
-    write((gap?' ':'')+(v==='m'?'':HEAD_[k][Math.min(3,S.x*4|0)])+v);V={...V,v,t0:t,t,n:1,res:S.res};return}
+    write((gap?' ':'')+(v==='m'?'':HEAD_[k][Math.min(3,S.x*4|0)])+v,true);V={...V,v,t0:t,t,n:1,res:S.res,dir:0};return}
   const v=vowelNow();
+  if(S.mode==='res'){ // 折り返しを見張る：res=いちばん行き過ぎた所
+    const m=S.res-V.res;if(!V.dir){if(Math.abs(m)>.09){V.dir=Math.sign(m);V.res=S.res}}
+    else if(m*V.dir>0)V.res=S.res;
+    else if(Math.abs(m)>.09){V.dir*=-1;V.res=S.res;write('r'+v);V.v=v;V.t=t;V.n=1;return}}
   if(v!==V.v&&t-V.t>55){
     const back='uom'.includes(V.v),open='aei'.includes(v),front='ei'.includes(V.v);
     write((back&&open&&V.v!=='m'?'w':front&&'aou'.includes(v)?'y':'')+v);V.v=v;V.t=t;V.n=1}
-  else if(Math.abs(S.res-V.res)>.22){V.res=S.res;write('r'+v);V.t=t;V.n=1}
   else if(t-V.t>260*V.n**.5&&V.n<6){write(v);V.t=t;V.n++}                    // 伸ばす音
 }
 function coda(){ // 音の終わり
   const t=performance.now();if(onset)talk(t);
-  if(t-V.t0<130)write(noise()?'t':'p');else if(V.v==='u'||V.v==='o')write(S.res>.75?'ng':'w');
+  if(t-V.t0<130){write(noise()?'t':'p',false,true);cut=true}else if(V.v==='u'||V.v==='o')write(S.res>.75?'ng':'w');
   V.end=t;if(word)word.rel=t}
 function saySync(){
-  const s=$('say').value.trim(),p=$('post');$('clr').disabled=!$('say').value;
-  if(s){p.href='https://x.com/intent/post?text='+encodeURIComponent(s+' #HairSynth')+'&url='+encodeURIComponent('https://aibadaisuke.github.io/HairSynth/');p.removeAttribute('aria-disabled')}else{p.removeAttribute('href');p.setAttribute('aria-disabled','true')}
+  $('clr').disabled=!$('say').value;
   clearTimeout(saySync.t);saySync.t=setTimeout(()=>{try{localStorage.hairsynthSay=$('say').value}catch(e){}},400)}
-try{$('say').value=localStorage.hairsynthSay||''}catch(e){}
+try{$('say').value=fit100(localStorage.hairsynthSay||'')}catch(e){}
 $('say').addEventListener('input',saySync);$('clr').addEventListener('click',()=>{$('say').value='';V.end=-1e9;saySync()});saySync();
 $('ctl').addEventListener('submit',e=>e.preventDefault());
-$('ctl').addEventListener('input',e=>{wake();if(e.target.id!=='vol')demo=1;sync()});
+$('ctl').addEventListener('input',e=>{wake();if(e.target.id!=='vc')demo=1;sync()});
+
+/* ---------- 録画：●で待機 → 触れた瞬間から2小節（4秒） → 確認。絵と音をブラウザの中で動画にする ---------- */
+let lag=130;try{const v=+localStorage.hairsynthLag;if(v>=0&&v<=400&&localStorage.hairsynthLag)lag=v}catch(e){}
+const RECT=4,TYPES=['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1.4D401F,mp4a.40.2','video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/mp4;codecs=avc1.42E01E,mp4a.40.2',...(/Apple/.test(navigator.vendor)?['video/mp4']:[]),'video/mp4;codecs=avc1.640028,opus','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
+const MIME=window.MediaRecorder&&HTMLCanvasElement.prototype.captureStream?TYPES.find(t=>MediaRecorder.isTypeSupported(t)):'';
+let rc=null,take=null,dl=null,shown=0,lite=false; // lite=この端末には重かったので、録画中も画面と同じ細かさで描く
+ // rc=進行中の録画 take=録れた動画
+const mark=t=>{$('rec').dataset.s=t;$('rec').setAttribute('aria-label',t==='on'?'Stop recording':t?'Cancel recording':'Record video')};
+const hint=t=>{$('msg').textContent=t||'';fit()};
+function arm(){
+  wake();if(!A||!R)return;
+  const k=document.createElement('canvas'),z=Math.min(1080/Math.min(W,H),1920/Math.max(W,H),3);k.width=Math.round(W*z/2)*2;k.height=Math.round(H*z/2)*2;
+  k.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none';document.body.append(k);
+  const dst=A.c.createMediaStreamDestination(),g=A.c.createGain();A.an.connect(g).connect(dst);
+  const st=k.captureStream(30);st.addTrack(dst.stream.getAudioTracks()[0]);
+  let m;try{m=new MediaRecorder(st,{mimeType:MIME,videoBitsPerSecond:12e6,audioBitsPerSecond:192e3})}catch(e){A.an.disconnect(g);k.remove();return}
+  rc={d:lite?0:Math.max(z,dpr),n:0,k,x:k.getContext('2d',{alpha:false}),z,g,m,st,parts:[],text:'',on:false,prev:$('say').value,t:0};
+  m.ondataavailable=e=>e.data.size&&rc?.parts.push(e.data);m.onstop=finish;m.onerror=()=>drop();dl=window.claude?.use?.('downloads').catch(()=>null);
+  $('say').value='';$('cue').hidden=false;saySync();mark('arm');size();draw(performance.now());snap()}
+function snap(){ // 髪の絵に題名を添えて、動画の1コマにする
+  const{k,x,z}=rc;x.drawImage(cv,0,0,k.width,k.height);x.fillStyle='#f1f1ef';x.font=`500 ${11*z}px "IBM Plex Sans","Helvetica Neue",Arial,sans-serif`;x.textBaseline='top';x.fillText('Hair Synth',12*z,11*z)}
+function roll(){ // 最初に触れた瞬間
+  if(!rc||rc.on)return;rc.on=true;rc.t=performance.now();word&&(word.out??=rc.t);V.end=-1e9;try{rc.m.start()}catch(e){drop();return}
+  mark('on');$('cue').hidden=true;const r=rc;setTimeout(()=>rc===r&&cutRec(true),RECT*1000-lag);kick()}
+function recTick(now){
+  if(!rc?.on||rc.end)return;rc.n++;if(rc.d&&now-(rc.w||rc.t)>800){if(rc.n/(now-(rc.w||rc.t))*1000<24){lite=true;rc.d=0;size()}rc.n=0;rc.w=now} // 24コマ/秒を下回ったら、その場で軽くする
+  const u=(now-rc.t)/1000/RECT;$('rec').querySelector('.r').style.strokeDashoffset=Math.min(1,u);if(u>.6&&!rc.pic)pic();if(u>=1)cutRec()}
+function pic(){const c=$('still');c.width=rc.k.width;c.height=rc.k.height;c.getContext('2d').drawImage(rc.k,0,0);rc.pic=true} // 確認画面に敷く1枚
+function cutRec(auto){if(!rc?.on||rc.end)return;rc.auto=auto===true;if(!rc.pic)pic();rc.end=true;if(rc.m.state!=='inactive')rc.m.stop()}
+function off(){const r=rc;rc=null;if(r){try{A.an.disconnect(r.g)}catch(e){}r.k.remove();r.st.getTracks().forEach(t=>t.stop())}$('rec').querySelector('.r').style.strokeDashoffset='';if(r?.d)size();$('cue').hidden=true;mark('');return r}
+function drop(){const r=off();if(r){$('say').value=r.prev;saySync()}}
+const head100=t=>{t=t.trim().replace(/ +/g,' ');if(t.length<=TMAX)return t;const c=t.slice(0,TMAX-1),k=c.lastIndexOf(' ');return(t[TMAX-1]===' '||k<1?c:c.slice(0,k)).trimEnd()+'…'}; // 録画の言葉は頭から残す
+function finish(){
+  const r=off();if(!r)return;pid=null;keys.clear();const text=r.text;release();
+  const type=(r.m.mimeType||MIME).split(';')[0],b=new Blob(r.parts,{type});if(!b.size){$('say').value=head100(text);saySync();return}
+  const d=new Date(),p=n=>String(n).padStart(2,'0');
+  take={auto:r.auto,f:new File([b],`HairSynth_${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}.${type.includes('mp4')?'mp4':'webm'}`,{type}),u:URL.createObjectURL(b)};
+  $('say').value=head100(text);saySync();$('say').readOnly=true;document.body.classList.add('taken');$('take').hidden=false;shown=performance.now();$('vid').src=take.u;menu(1)}
+/* 確認：1=保存するかを尋ねる 2=保存したので投稿できる */
+function menu(n,err){
+  take.n=n;const v=$('vid');v.pause();v.hidden=true;$('pl').hidden=true;$('menu').hidden=false;hint('');
+  $('ask').hidden=$('save').hidden=n>1;$('post').hidden=$('talk').hidden=n<2;$('menu').className=n===1?'one':'';
+  if(n>1){const w=words_();$('talk').textContent=w[0];const e=document.createElement('span');e.textContent=(w[0]?' ':'')+w[1];$('talk').append(e);$('post').href='https://x.com/intent/post?text='+encodeURIComponent(w.join(' ').trim())+'&url='+encodeURIComponent(SITE)}
+  if(err)hint(err);fit()}
+function fit(){ // 小さな絵の大きさは、残った場所から数字で決める（ブラウザーごとの計算の違いに頼らない）
+  const m=$('menu'),c=$('shot'),p=$('still');if(!take||m.hidden)return;c.style.width=c.style.height='0px';
+  const w=m.clientWidth,h=m.clientHeight,r=p.width/p.height,side=innerHeight<480;let k;
+  if(side)k=Math.min(h-24,(w-364)/r);else{const o=[...m.children].filter(e=>e!==c&&e.offsetHeight),u=o.reduce((a,e)=>a+e.offsetHeight+12,0);k=Math.min(h-32-u,340,h*.5,Math.min(w-40,340)/r)}
+  k=Math.max(k,40);c.style.height=Math.round(k)+'px';c.style.width=Math.round(k*r)+'px'}
+const words_=()=>{const t=$('say').value.trim();return[t?`She talks “${t}”`:'','#HairSynth']};
+function playTake(){const v=$('vid');v.hidden=false;$('menu').hidden=true;$('pl').hidden=false;v.currentTime=0;v.play().catch(()=>{if(take)menu(take.n,'This video cannot be played here.')})}
+function discard(){
+  const v=$('vid');v.pause();v.removeAttribute('src');v.load();URL.revokeObjectURL(take.u);take=null;$('take').hidden=true;$('say').readOnly=false;document.body.classList.remove('taken');saySync();wake();kick()}
+const phone=d=>matchMedia('(pointer:coarse)').matches&&navigator.canShare?.(d);
+async function postTake(e){ // スマホ：動画と言葉を共有メニューへ。PC：動画を保存し、言葉入りの投稿画面を開く
+  const f=take.f,text=words_().join(' ').trim()+'\n'+SITE,d={files:[f],text};
+  if(phone(d)){
+    e.preventDefault();const c=navigator.clipboard?.writeText(text).then(()=>true,()=>false);
+    try{stale=true;const s=navigator.share(d);if(await c)hint('Text copied. If X leaves it out, paste it.');await s}catch(x){if(x.name!=='AbortError')hint('Sharing is not available here. Save the video, then attach it in X.')}
+    return}
+  if(!take.saved)await saveTake();
+  if(take)hint(f.type.includes('mp4')?'Attach the saved video to your post.':'Attach the saved video to your post. X may not accept WebM.')}
+async function saveTake(){
+  const f=take.f;hint('');
+  try{
+    if(phone({files:[f]})){stale=true;await navigator.share({files:[f]});if(take)menu(2);return}
+  }catch(e){if(e.name==='AbortError')return}
+  if(window.claude?.use){
+    try{const d=await dl;if(d){await d.save({filename:f.name,data:f});if(take){take.saved=true;menu(2)}return}}catch(e){}
+    hint('Saving is not available here. Open this page in Safari or Chrome.');return}
+  const a=document.createElement('a');a.href=take.u;a.download=f.name;document.body.append(a);a.click();a.remove();take.saved=true;menu(2)}
+if(MIME){
+  $('rec').hidden=false;
+  $('rec').addEventListener('click',()=>{if(!rc)arm();else if(rc.on)cutRec();else drop()});
+  const tap=(ids,f)=>{for(const i of ids)$(i).addEventListener('click',e=>{if(!take||performance.now()-shown<700)return e.preventDefault();f(e)})}; // 弾いていた勢いの指では押されない
+  tap(['save'],saveTake);tap(['post'],postTake);tap(['shot'],playTake);tap(['close'],discard);tap(['pl'],()=>menu(take.n));
+  $('shot').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('shot').click()}});
+  for(const i of['save','close','post','pl']){const b=$(i);let t=0; // 指で押した瞬間も白くする。短いタップでも見えるよう少し残す
+    b.addEventListener('pointerdown',()=>{clearTimeout(t);if(performance.now()-shown>=700)b.classList.add('hit')});
+    for(const n of['pointerup','pointercancel','pointerleave'])b.addEventListener(n,()=>{clearTimeout(t);t=setTimeout(()=>b.classList.remove('hit'),160)})}
+  $('vid').addEventListener('loadedmetadata',()=>{const over=($('vid').duration-RECT)*1000;if(!take?.auto||!(Math.abs(over)<600))return;
+    take.auto=false;lag=Math.round(cl(lag+over*.8,0,400));try{localStorage.hairsynthLag=lag}catch(e){}});
+  $('vid').addEventListener('ended',()=>take&&menu(take.n));
+}
 
 /* ---------- 絵：すべて細い線。座標はCSSピクセル、頭は1単位=U px。変形はGPUで計算 ---------- */
 let W=1,H=1,dpr=1,U0=50,cx=0,cy=0,gl=null,R=null;
-const HEAD=`uniform vec2 Z,C;uniform float U;uniform vec2 G1,G2;uniform float g1,g2,zm;
+const HEAD=`uniform vec2 Z,C;uniform float U;uniform vec2 G1,G2;uniform float g1,g2,zm,st;
 vec2 pull(){vec2 d=(G2-C)*g2;return d*.13/(1.+length(d)/(U*9.))*(1.+(zm-1.)*1.5);}
 vec2 head(vec3 p){ // 指のほうへ首が伸び、顔が向く
  float w=1.-smoothstep(1.4,2.08,p.y),b=1.-smoothstep(1.2,3.1,p.y); // w=顔と首（拡大して伸びる） b=肩と胸（つられて少し伸びる）
@@ -217,8 +404,8 @@ vec2 head(vec3 p){ // 指のほうへ首が伸び、顔が向く
  float yaw=clamp(d.x*.32,-.42,.42)*b,pit=-.1+clamp(d.y*.22,-.22,.2)*b,a=clamp(d.x*.12,-.16,.16)*b;
  vec2 q=vec2(p.x*(1.-abs(yaw)*.12)+p.z*yaw,p.y+p.z*pit);
  q.y-=1.2;q=vec2(q.x*cos(a)-q.y*sin(a),q.x*sin(a)+q.y*cos(a));q.y+=1.2;
- vec2 f=vec2(0.,1.3-(zm-1.)*1.05)+(q-vec2(0.,1.3))*zm+d; // 顔はあごを支点に拡大し、上へ持ち上がる
- vec2 g=q+(d*.85-vec2(0.,(zm-1.)*.55))*b; // 体は拡大せず、首に近いほど引き上げられる
+ vec2 f=vec2(0.,1.3-(zm-1.)*1.05-st)+(q-vec2(0.,1.3))*zm+d; // 顔はあごを支点に拡大し、上へ持ち上がる
+ vec2 g=q+(d*.85-vec2(0.,(min(zm,2.)-1.)*.55))*b; // 体は拡大せず、首に近いほど引き上げられる
  return C+mix(g,f,w)*U;}
 vec4 clip(vec2 p){return vec4(p.x/Z.x*2.-1.,1.-p.y/Z.y*2.,0.,1.);}
 `;
@@ -254,17 +441,25 @@ void main(){
  gl_Position=clip(p);}`;
 const FACEV=`#version 300 es
 precision highp float;${HEAD}
-layout(location=0) in vec4 a;uniform float open,round_;out float k;out float row;
-void main(){row=a.y; // 口：上下の線が離れて開く。あごも下がる
- vec3 p=a.xyz;if(p.z>5.){p.z-=10.;k=a.w;gl_Position=clip(head(p));return;}float M=.68,dy=p.y-M,near=exp(-dy*dy/.03)*exp(-p.x*p.x/.18);
+layout(location=0) in vec4 a;uniform float open,round_;out float k;out float row;out float col;
+void main(){row=a.y;col=a.x; // 口：上下の線が離れて開く。あごも下がる
+ vec3 p=a.xyz;if(p.z>5.){p.z-=10.;k=a.w;if(a.y<0.&&p.z==0.){float s=sign(p.x),w=clamp(pull().x/U*.32,-.42,.42);p.x=s*max(abs(p.x),.9076+s*w*.72/(1.-abs(w)*.12));}gl_Position=clip(head(p));return;}float M=.68,dy=p.y-M,near=exp(-dy*dy/.03)*exp(-p.x*p.x/.18);
  float mw=mix(.375,.23,round_),q=pow(max(0.,1.-p.x*p.x/(mw*mw)),.6),lo=step(0.,dy);
  {p.y+=lo*(open*.43*mix(q,exp(-p.x*p.x/.15)*.8,smoothstep(0.,.25,dy))*exp(-dy/.42)+open*.16*smoothstep(0.,.3,dy)*(1.-smoothstep(1.25,1.7,a.y)))-(1.-lo)*open*.06*q*exp(dy/.1);}
  p.x*=1.-round_*.3*near;p.z+=round_*.1*near;
  k=a.w<0.?-a.w*(.55-.4*open):a.w;gl_Position=clip(head(p));}`;
 const SFRAG=`#version 300 es
-precision highp float;in float k;in float row;uniform float A,sp;out vec4 c;
+precision highp float;in float k;in float row;in float col;uniform float A,sp,glow,lamp;uniform vec3 tint;out vec4 c;
 void main(){float f=row/sp,w=fwidth(f),d=abs(fract(f)-.5)*2.,l=1.-smoothstep(.5-w,.5+w,d); // 面の陰影に走査線を重ねる
- float v=k*A*mix(1.,mix(.5,1.32,l),clamp(1.7-w*2.2,0.,1.));c=vec4(vec3(.95,.955,.97)*v,1.);}`;
+ float v=k*A*mix(1.,mix(.5,1.32,l),clamp(1.7-w*2.2,0.,1.));vec3 wt=vec3(.95,.955,.97);
+ if(lamp>.5){c=vec4(mix(wt*v,tint*(.34+.8*v)+.1*v*v,glow),1.);return;}
+ float d2=(row+.085)*(row+.085)/.2+col*col/.9; // 顔への照り返し
+ c=vec4(mix(wt,tint*1.25,glow*.75*exp(-d2))*v,1.);}`;
+const GLOWV=`#version 300 es
+precision highp float;${HEAD}
+out vec2 q;void main(){q=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;gl_Position=clip(head(vec3(q.x*2.5,-.085+q.y*1.5,.9)));}`,
+GLOWF=`#version 300 es
+precision mediump float;in vec2 q;uniform vec3 tint;uniform float glow;out vec4 c;void main(){float r=length(q),a=max(0.,1.-r);c=vec4(tint*glow*.34*a*a,1.);}`;
 const MFRAG=`#version 300 es
 precision mediump float;in float k;uniform float A;out vec4 c;void main(){c=vec4(vec3(.0196,.0196,.0235)*k,k*A);}`;
 const FRAG=`#version 300 es
@@ -402,16 +597,26 @@ function setup(){
   const fd=[],FL=faceLines(),nt=tris(FL.neck),ft=tris(FL.face,1),sv=gl.createVertexArray(),sp=prog(FACEV,SFRAG);gl.bindVertexArray(sv);const gt=shades();buf(new Float32Array(nt.concat(ft,gt)));gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0);for(const l of FL)for(let i=1;i<l.length;i++)fd.push(...l[i-1],...l[i]);
   const fv=gl.createVertexArray();gl.bindVertexArray(fv);buf(new Float32Array(fd));gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0);
   const mp=prog(FACEV,MFRAG),mt=maskTris(),mv=gl.createVertexArray();gl.bindVertexArray(mv);buf(mt);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0);
-  const com=['Z','C','U','zm','G1','G2','g1','g2','A'];
-  R={sp,sv,nn:nt.length/4,sn:ft.length/4,gn:gt.length/4,su:U(sp,...com,'open','round_','sp'),mp,mv,mn:mt.length/4,mu:U(mp,...com,'open','round_'),n,hp,fp,hv,fv,fn:fd.length/4,hu:U(hp,...com,'amp','lam','act','sharp','nz','well','V','kind'),fu:U(fp,...com,'open','round_')};
-  R.cp=prog(CAPV,CAPF);R.cu=U(R.cp,'B','Z','K','skew','open','shift','ph','kind');R.cv=gl.createVertexArray();R.tex=gl.createTexture();atlas();
+  const com=['Z','C','U','zm','st','G1','G2','g1','g2','A'];
+  R={sp,sv,nn:nt.length/4,sn:ft.length/4,gn:gt.length/4,su:U(sp,...com,'open','round_','sp','glow','lamp','tint'),mp,mv,mn:mt.length/4,mu:U(mp,...com,'open','round_'),n,hp,fp,hv,fv,fn:fd.length/4,hu:U(hp,...com,'amp','lam','act','sharp','nz','well','V','kind'),fu:U(fp,...com,'open','round_')};
+  R.gp=prog(GLOWV,GLOWF);R.gu=U(R.gp,...com,'tint','glow');R.cp=prog(CAPV,CAPF);R.cu=U(R.cp,'B','Z','K','skew','open','shift','ph','kind');R.cv=gl.createVertexArray();R.tex=gl.createTexture();atlas();
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_COLOR);gl.clearColor(5/255,5/255,6/255,1);
 }
 cv.addEventListener('webglcontextlost',e=>{e.preventDefault();R=null});
 cv.addEventListener('webglcontextrestored',()=>{setup();kick()});
 
 /* ばね：速い髪(1)と、遅れてついてくる髪・頭(2) */
-const P=[1,2].map(()=>({x:0,y:0,g:0,vx:0,vy:0,vg:0}));let zm=1,zv=0,am=0,ga=0,lam=80,sh=.6,fz=0,mo=0,mr=0,raf=0,last=0;
+const P=[1,2].map(()=>({x:0,y:0,g:0,vx:0,vy:0,vg:0}));let zm=1,zv=0,st=0,sv=0,glow=0,hue=0,hn=-1,tint=[1,1,1],am=0,ga=0,lam=80,sh=.6,fz=0,mo=0,mr=0,raf=0,last=0;
+const NEON=[[226,98,92],[230,146,82],[220,200,104],[116,192,136],[92,164,204],[170,124,208]].map(c=>c.map(v=>v/255));
+function shine(dt){ // 触れている間、ひと呼吸ごとに色が変わる。GATE中は刻みに合わせる
+  let k=0,p=0;const t=A?A.c.currentTime-g0:0;
+  if(S.on&&A){
+    if(GT){const T=t/GP[GT],c=Math.floor(T),f=(T-c)*GP[GT],b=GS[GT][1][0],u=f>=b?(f-b)/(GP[GT]-b):f/b;k=GT===3?c:c*2+(f>=b);p=1-.62*(1-Math.exp(-u*3.4))}
+    else{k=Math.floor(t/.46);p=.52+.48*Math.sin(Math.PI*(t/.46%1))**.8}}
+  else if(S.on){k=0;p=.85}
+  if(S.on&&k!==hn){hn=k;hue=(hue+1+Math.floor(Math.random()*5))%6} // 同じ色は続かない
+  if(!S.on)hn=-1;
+  glow+=(p-glow)*(1-Math.exp(-dt*(S.on?55:5)));const e=1-Math.exp(-dt*60);tint=tint.map((v,i)=>v+(NEON[hue][i]-v)*e)}
 function sim(dt){
   if(keys.size){let a=0,b=0;for(const k of keys){a+=AR[k][0];b+=AR[k][1]}set(S.x+a*dt*.3,S.y+b*dt*.45)}
   const tx=S.x*W,ty=(1-S.y)*H;
@@ -422,36 +627,40 @@ function sim(dt){
     p.x+=p.vx*dt;p.y+=p.vy*dt;
     p.vg+=(((S.on?1:0)-p.g)*k-p.vg*(S.on?c*1.5:i?8:14))*dt;p.g+=p.vg*dt;
   });
-  // 顔をつかんで大きく動かすほど、顔が手前に出てくる（最大2倍）
-  const zt=S.on&&S.mode==='res'?1+sm(.05,.7,Math.hypot((S.x-S.x0)*W,(S.y-S.y0)*H)/Math.min(W,H*.8)):1;
-  zv+=((zt-zm)*130-zv*17)*dt;zm=cl(zm+zv*dt,.94,2);
+  // 顔をつかんで大きく動かすほど、顔が手前に出てくる（最大2.7倍）。髪なら1.5倍まで
+  const zt=S.on&&S.mode==='res'?1+1.7*sm(.05,.85,Math.hypot((S.x-S.x0)*W,(S.y-S.y0)*H)/Math.min(W,H*.8)):S.on?1+.5*sm(.12,.95,Math.hypot(S.x*W-cx,(1-S.y)*H-cy)/Math.min(W*1.25,H*.8)):1;
+  zv+=((zt-zm)*130-zv*17)*dt;zm=cl(zm+zv*dt,.94,2.7);
+  sv+=(((S.on&&S.mode==='res'?Math.max(0,S.y-S.y0)*H/U0*.06:0)-st)*110-sv*15)*dt;st=Math.max(-.3,st+sv*dt);shine(dt);
   demo=Math.max(0,demo-dt*.9);
   const e=1-Math.exp(-dt*(S.on||demo?16:5)),q=1-Math.exp(-dt*20),z=cl(Math.min(W,H)/520,.8,1.35),act=S.on||demo>.35;
   lam=mix(lam,mix(100,40,S.x)*z,e);ga=mix(ga,act?1:0,e);am=mix(am,act?lam*mix(.42,.54,S.res):0,e);sh=mix(sh,S.on?.12+.88*S.cut:.9,e); // 音程=波の細かさ
   fz=mix(fz,act&&noise()?mix(5,9,S.cut)*z:0,e);
-  mo=mix(mo,S.on?.05+.95*S.cut**1.1:0,q);mr=mix(mr,S.on?S.res*.85:0,q); // 口：カットオフ=開き レゾナンス=すぼめ
+  const[lo,lr]=mouth();mo=mix(mo,lo,q);mr=mix(mr,lr,q); // 口は書き起こした母音の形
 }
 function draw(now){
   if(!R)return;gl.viewport(0,0,cv.width,cv.height);gl.clear(gl.COLOR_BUFFER_BIT);const[a,b]=P;
   const M0=60*24*6; // 首（下敷き→面）→ 顔（下敷き→面）→ 目鼻の線
-  for(const[p,u,v,al,o,c]of[[R.hp,R.hu,R.hv,cl(.36+.12*(W*H/6e5),.4,.62)*(dpr<1.5?.85:1)*mix(.92,.62,cl(ga))],[R.mp,R.mu,R.mv,1,0,M0],[R.sp,R.su,R.sv,1,0,R.nn],[R.mp,R.mu,R.mv,1,M0,R.mn-M0],[R.sp,R.su,R.sv,1,R.nn,R.sn],[R.fp,R.fu,R.fv,.95],[R.sp,R.su,R.sv,2,R.nn+R.sn,R.gn]]){
+  for(const[p,u,v,al,o,c]of[[R.hp,R.hu,R.hv,cl(.36+.12*(W*H/6e5),.4,.62)*(dpr<1.5?.85:1)*mix(.92,.62,cl(ga))*(rc?.d?cl(rc.d/Math.min(devicePixelRatio||1,2),1,1.5):1)],[R.mp,R.mu,R.mv,1,0,M0],[R.sp,R.su,R.sv,1,0,R.nn],[R.mp,R.mu,R.mv,1,M0,R.mn-M0],[R.sp,R.su,R.sv,1,R.nn,R.sn],[R.fp,R.fu,R.fv,.95],[R.sp,R.su,R.sv,2,R.nn+R.sn,R.gn],[R.gp,R.gu,R.cv,1]]){
+    if(p===R.gp&&glow<.01)continue; // 光のにじみ
     if(p===R.mp&&!o)capDraw(now);
-    gl.blendFunc(gl.ONE,al===2?gl.ZERO:p===R.mp||p===R.fp?gl.ONE_MINUS_SRC_ALPHA:gl.ONE_MINUS_SRC_COLOR);gl.useProgram(p);gl.bindVertexArray(v);gl.uniform2f(u.Z,W,H);gl.uniform2f(u.C,cx,cy);gl.uniform1f(u.U,U0);gl.uniform1f(u.zm,zm);
+    gl.blendFunc(gl.ONE,al===2?gl.ZERO:p===R.mp||p===R.fp?gl.ONE_MINUS_SRC_ALPHA:gl.ONE_MINUS_SRC_COLOR);gl.useProgram(p);gl.bindVertexArray(v);gl.uniform2f(u.Z,W,H);gl.uniform2f(u.C,cx,cy);gl.uniform1f(u.U,U0);gl.uniform1f(u.zm,zm);gl.uniform1f(u.st,st);
     gl.uniform2f(u.G1,a.x,a.y);gl.uniform2f(u.G2,b.x,b.y);gl.uniform1f(u.g1,a.g);gl.uniform1f(u.g2,b.g);gl.uniform1f(u.A,al);
-    if(p===R.hp){gl.uniform1f(u.sharp,sh);gl.uniform1f(u.act,cl(ga));gl.uniform1f(u.nz,fz);gl.uniform1f(u.well,cl(Math.min(W,H)*.36,100,270));gl.uniform1f(u.V,VN);gl.uniform1f(u.amp,am);gl.uniform1f(u.lam,lam);gl.uniform1i(u.kind,square()?1:0);gl.drawArraysInstanced(gl.LINE_STRIP,0,VN,R.n)}
-    else{gl.uniform1f(u.open,mo);gl.uniform1f(u.round_,mr);if(u.sp)gl.uniform1f(u.sp,al===2?1e4:cl(3.6/(U0*(o?zm:1)*dpr),.021,.05));c?gl.drawArrays(gl.TRIANGLES,o,c):gl.drawArrays(gl.LINES,0,R.fn)}
+    if(p===R.gp){gl.uniform3f(u.tint,...tint);gl.uniform1f(u.glow,glow);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);continue}
+    if(p===R.hp){gl.uniform1f(u.sharp,sh);gl.uniform1f(u.act,cl(ga));gl.uniform1f(u.nz,fz);gl.uniform1f(u.well,cl(Math.min(W,H)*.36,100,270));gl.uniform1f(u.V,VN);gl.uniform1f(u.amp,am*gatePulse());gl.uniform1f(u.lam,lam);gl.uniform1i(u.kind,square()?1:0);gl.drawArraysInstanced(gl.LINE_STRIP,0,VN,R.n)}
+    else{gl.uniform1f(u.open,mo);gl.uniform1f(u.round_,mr);if(u.sp){gl.uniform1f(u.glow,glow);gl.uniform1f(u.lamp,al===2?1:0);gl.uniform3f(u.tint,...tint);gl.uniform1f(u.sp,al===2?1e4:cl(3.6/(U0*(o?zm:1)*dpr),.021,.05));}c?gl.drawArrays(gl.TRIANGLES,o,c):gl.drawArrays(gl.LINES,0,R.fn)}
   }
 }
 let last0=0;
 function frame(t){
   talk(t);
-  let dt=cl((t-last)/1000,0,.05);last=t;for(;dt>0;dt-=1/240)sim(Math.min(dt,1/240));capSim(cl((t-last0)/1000,0,.05),t);last0=t;draw(t);
-  const live=S.on||Math.abs(zm-1)>.002||Math.abs(zv)>.01||words.length||demo>0||am>.05||ga>.002||P.some(p=>Math.abs(p.g)>.0015||Math.abs(p.vg)>.01);
+  let dt=cl((t-last)/1000,0,.05);last=t;for(;dt>0;dt-=1/240)sim(Math.min(dt,1/240));capSim(cl((t-last0)/1000,0,.05),t);last0=t;draw(t);if(rc){snap();recTick(t)}
+  const live=rc?.on||S.on||Math.abs(zm-1)>.002||Math.abs(zv)>.01||Math.abs(st)>.01||Math.abs(sv)>.02||glow>.01||words.length||demo>0||am>.05||ga>.002||P.some(p=>Math.abs(p.g)>.0015||Math.abs(p.vg)>.01);
   raf=live?requestAnimationFrame(frame):0; // 止まったら描画も止める
 }
 function kick(){if(!raf){last=performance.now();raf=requestAnimationFrame(frame)}}
 function size(){
-  W=cv.clientWidth||1;H=cv.clientHeight||1;dpr=Math.min(devicePixelRatio||1,2);cv.width=W*dpr;cv.height=H*dpr;
+  fit();
+  W=cv.clientWidth||1;H=cv.clientHeight||1;dpr=rc?.d||Math.min(devicePixelRatio||1,2);cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
   U0=cl(Math.min(W*.115,H*.075),18,64)*.667;cx=W/2;cy=H-U0*2.7; // 頭の高さは画面の約2割
   $('scale').innerHTML=Array.from({length:HIGH-LOW+1},(_,i)=>{const n=LOW+i,x=i/(HIGH-LOW)*100,w=[0,2,4,5,7,9,11].includes(n%12);return`<i${w?' class="w"':''} style="left:${x}%"></i>`+(n%12?'':`<b style="left:${x}%">C${n/12-1}</b>`)}).join('');
   show();if(!S.on)$('rp').textContent=$('rc').textContent='–';kick();
