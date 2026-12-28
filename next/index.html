@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Hair Synth</title>
 <meta name="robots" content="noindex">
-<meta name="claude:search" content="Hair Synth（ヘアシンス）is a monochrome web synthesizer played by touching an enormous head of hair around a tiny singer in white shutter shades. Left to right glides the pitch, up and down opens the filter like a talk box while her lips shape each vowel, and dragging from her face sets resonance. A VOCO switch sings the transcript back in a robot voice, and a gate chops the sound. The hair gathers into bundles that fold into a saw or square wave and sink toward the finger. What she seems to say slams across the screen in giant letters and is written out in letters on a line at the bottom. A red button records eight seconds of her as a video to save or post to X.">
+<meta name="claude:search" content="Hair Synth（ヘアシンス）is a monochrome web synthesizer played by touching an enormous head of hair around a tiny singer in white shutter shades. Left to right glides the pitch, up and down opens the filter like a talk box while her lips shape each vowel, and dragging from her face sets resonance. A VOCO switch sings the transcript back in a robot voice, and a gate chops the sound. The hair gathers into bundles that fold into a saw or square wave and sink toward the finger. What she seems to say slams across the screen in giant letters and is written out in letters on a line at the bottom. A record button captures four seconds of her as a video to save or post to X.">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#050506;--ink:#f1f1ef;--dim:#8f8f92;--line:#29292c}
@@ -41,7 +41,9 @@ h1{position:absolute;left:12px;top:9px;margin:0;font-size:11px;font-weight:500}
   <dl id="read"><dt>Pitch</dt><dd id="rp">–</dd><dt>Cutoff</dt><dd id="rc">–</dd><dt>Reso</dt><dd id="rr">–</dd></dl>
   <div id="scale"></div>
   <button id="go">Start</button>
-  <div id="take" hidden><video id="vid" playsinline loop></video><button id="pl" type="button" aria-label="Play or pause"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="31" fill="#050506b8"/><path d="M25 19v26l22-13z" fill="currentColor"/></svg></button><p id="msg" role="status"></p></div>
+  <p id="cue" hidden><svg viewBox="0 0 12 13"><path d="M0 0h4v13H0zM8 0h4v13H8z"/></svg>Play to rec</p>
+  <div id="take" hidden><video id="vid" playsinline></video><button id="pl" type="button" hidden>Tap to stop</button>
+    <div id="menu"><button id="thumb" type="button" aria-label="Play video"><canvas id="still"></canvas><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="31" fill="#050506b8"/><path d="M25 19v26l22-13z" fill="#f1f1ef"/></svg></button><p id="head"></p><p id="talk"></p><button id="play" type="button">Play video</button><button id="save" type="button">Save</button><a id="post" target="_blank" rel="noopener">Post to X</a><button id="close" type="button"><span id="gone"><svg viewBox="0 0 13 13"><path d="M1 3h11M4.5 3V1h4v2M2.5 3l.6 9h6.8l.6-9"/></svg>Discard</span><span id="back"><svg viewBox="0 0 13 13"><path d="m2 2 9 9M11 2l-9 9"/></svg>Close</span></button><p id="msg" role="status"></p></div></div>
 </main>
 <style>
 form{flex:none;height:44px;border-top:1px solid var(--line);display:flex;align-items:center;gap:16px;padding:0 12px}
@@ -61,17 +63,36 @@ form{position:relative;z-index:0}
 label:has(input:not([type=range]):focus-visible){outline:1px solid var(--ink);outline-offset:-3px}
 #gt{border:0;background:none;color:var(--dim);font:inherit;cursor:pointer}#gt svg:not(.st){width:19px;height:15px;stroke-width:1.5}
 #gt:not([data-g="0"]){color:#050506}#gt:not([data-g="0"])::before{background:var(--ink);border-color:var(--ink)}
-#rec{position:relative;flex:none;width:30px;height:44px;padding:0;border:0;background:none;color:#e2625c;cursor:pointer;display:grid;place-items:center}
-#rec svg:not(.st){width:26px;height:26px;stroke-width:2;overflow:visible}#rec[hidden]{display:none}
-#rec .o{stroke:#4a4a4e}#rec .r{stroke:currentColor;stroke-dasharray:1;stroke-dashoffset:1;transform:rotate(-90deg);transform-origin:50%}#rec .d{fill:currentColor;stroke:none}
-#rec[data-s=arm] .d{animation:arm 1.1s ease-in-out infinite alternate}#rec[data-s=arm] .o{stroke:currentColor}@keyframes arm{to{opacity:.25}}
-#rec[data-s=on] .d{transform:scale(.62);transform-origin:50%}#rec[data-s=on] .r{stroke-dashoffset:0}
-#take{position:absolute;inset:0;background:var(--bg)}#take[hidden]{display:none}main>#take{pointer-events:auto}
-#take video{width:100%;height:100%;object-fit:contain;display:block}
-#pl{position:absolute;inset:0;width:100%;border:0;background:none;color:var(--ink);cursor:pointer;display:grid;place-items:center}#pl svg{width:64px;height:64px;opacity:0;transition:opacity .2s}#pl.p svg{opacity:1}
-#msg{position:absolute;left:12px;right:12px;bottom:14px;margin:0;text-align:center;font-size:13px;line-height:1.4}#msg span{background:#050506d9;padding:3px 8px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
-.taken form{opacity:.3}body:not(.taken) :is(#post,#save){display:none!important}
+#rec{position:relative;flex:none;width:30px;height:44px;padding:0;border:0;background:none;color:var(--ink);cursor:pointer;display:grid;place-items:center}
+#rec svg:not(.st){width:26px;height:26px;stroke-width:2;overflow:visible}#rec[hidden]{display:none}#rec[data-s=arm],#rec[data-s=on]{color:#e2625c}
+#rec .o{stroke:#4a4a4e}#rec .r{stroke:currentColor;stroke-dasharray:1;stroke-dashoffset:1;transform:rotate(-90deg);transform-origin:50%}#rec .d,#rec .b{fill:currentColor;stroke:none}
+#rec .b,#rec[data-s=arm] .d{display:none}#rec[data-s=arm] .b{display:inline}#rec[data-s=arm] .o{stroke:currentColor}
+#rec[data-s=on] .d{animation:tally .5s steps(1) infinite}#rec[data-s=on] .r{stroke-dashoffset:0}@keyframes tally{50%{opacity:0}}
+#cue{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);margin:0;height:44px;padding:0 20px 0 17px;display:flex;align-items:center;gap:10px;border-radius:22px;background:#e2625c;color:#050506;font-size:17px;font-weight:500;white-space:nowrap}#cue[hidden]{display:none}#cue svg{width:12px;height:13px;fill:currentColor}
+#take{position:absolute;inset:0;background:#0f0f11}#take[hidden],#take [hidden]{display:none!important}main>#take{pointer-events:auto}
+#take video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;background:var(--bg)}
+#pl{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);height:44px;padding:0 20px;border:1px solid #6a6a6e;border-radius:22px;background:#0f0f11e0;color:var(--ink);font:inherit;font-size:14px;font-weight:500;cursor:pointer}
+#menu{position:absolute;inset:0;padding:16px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;animation:rise .35s both}@keyframes rise{from{opacity:0}}
+#menu>*{width:100%;max-width:340px;margin:0;text-align:center}
+#menu #thumb{width:auto;max-width:100%;height:auto;flex:0 1 min(42%,340px);min-height:60px;border:0;border-radius:14px;padding:0;grid-template:100%/auto}#menu #still{display:block;width:auto;max-width:100%;height:100%;border-radius:14px;box-shadow:0 0 0 1px #3a3a3e}
+#head{display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px;font-weight:500;margin-bottom:4px!important}#head i{width:9px;height:9px;border-radius:50%;background:#e2625c}
+#menu button,#menu #post{display:grid;place-items:center;flex:none;height:54px;padding:0;border:1px solid #6a6a6e;border-radius:27px;background:none;color:var(--ink);font:500 18px/1 "IBM Plex Sans","Helvetica Neue",Arial,sans-serif;text-decoration:none;cursor:pointer}
+#menu #post{height:62px;border-radius:31px;font-size:21px}
+@media(max-height:479px){#menu{display:grid;grid-template-columns:auto minmax(0,300px);grid-auto-rows:auto;align-content:center;justify-content:center;column-gap:24px;row-gap:8px;padding:10px 20px}#menu #thumb{grid-row:1/span 5;height:auto;grid-template:auto/auto;align-self:center}#menu #still{height:auto;max-height:calc(100vh - 160px);max-width:44vw}#menu button,#menu #post{height:46px}#head{margin:0!important}}
+#talk{font-size:15px;line-height:1.45;overflow-wrap:anywhere;color:var(--ink);max-height:5.8em;overflow:hidden}#talk span{color:#a5a5a9}
+#msg{font-size:14px;line-height:1.45;color:var(--ink)}#msg:empty{display:none}
+#menu button{gap:8px}#menu #close{display:flex;align-items:center;justify-content:center}#close span{display:flex;align-items:center;gap:9px}#close svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#menu.one #back,#menu:not(.one) #gone{display:none}
+/* 触れたときの反応 */
+#menu :is(#play,#save,#close,#post),#pl{transition:background-color .16s,border-color .16s,color .16s,transform .16s}#thumb,#thumb svg,#rec svg{transition:transform .16s,box-shadow .16s}
+@media(hover:hover){#menu :is(#play,#save,#close,#post):hover,#pl:hover{background:var(--ink);border-color:var(--ink);color:#050506}#menu :is(#play,#save,#close,#post):hover{transform:scale(1.03)}
+#thumb:hover{box-shadow:0 0 0 2px var(--ink)}#thumb:hover svg{transform:scale(1.15)}#rec:hover svg{transform:scale(1.12)}}
+#menu :is(#play,#save,#close,#post).hit,#pl.hit{background:var(--ink);border-color:var(--ink);color:#050506}#menu :is(#play,#save,#close,#post).hit{transform:scale(.97)}
+@media(prefers-reduced-motion:reduce){#menu *,#pl,#rec svg{transition:none!important;transform:none}#pl{transform:translateX(-50%)!important}}
+.taken #ctl{display:none}.taken #clr{display:none}
+#thumb{position:relative;display:grid;place-items:center;flex:none}#thumb svg{position:absolute;width:52px;height:52px;pointer-events:none}
 @media(max-width:480px){form{gap:6px;justify-content:space-between}.tg{padding:0 11px;gap:6px}}
+@media(prefers-reduced-motion:reduce){#menu{animation:none}}
 @media(max-width:480px){fieldset label{width:46px}.tg{padding:0 9px}}
 @media(max-width:374px){form{padding:0 8px;gap:3px}fieldset label{width:36px}.tg{padding:0 6px;gap:3px}}
 </style>
@@ -82,18 +103,12 @@ label:has(input:not([type=range]):focus-visible){outline:1px solid var(--ink);ou
 #clr{width:44px;height:44px;border:0;background:none;color:var(--dim);cursor:pointer;display:grid;place-items:center}
 #clr svg{width:12px;height:12px;stroke:currentColor;stroke-width:1.6}
 #clr:disabled{visibility:hidden}
-#post,#save{position:relative;flex:none;height:44px;padding:0 13px;display:flex;align-items:center;font-size:12px;font-weight:500;color:#050506;text-decoration:none;z-index:0}
-#post::before,#save::before{content:"";position:absolute;inset:9px 0;border-radius:13px;background:var(--ink);z-index:-1}
-#post[aria-disabled]{color:#77777b}#post[aria-disabled]::before{background:none;border:1px solid #4a4a4e}
-#save{border:0;background:none;font-family:inherit;cursor:pointer;padding:0 14px;color:var(--ink)}#save::before{background:none;border:1px solid #6a6a6e}.taken #line{gap:6px}.taken #clr{width:36px}
 </style>
 <style>#credit{flex:none;order:10;height:22px;margin:0;text-align:center;font-size:10px;line-height:16px;color:#77777b;white-space:nowrap}#credit a{display:inline-block;padding:0 10px 8px;color:var(--ink);text-underline-offset:2px}@media(pointer:coarse){#credit a{padding-block:4px 18px}#credit{line-height:14px}}</style>
 <p id="credit"><a href="../manual/">Manual</a>Concept &amp; Direction by aibadaisuke · Developed with Claude</p>
 <div id="line">
   <input id="say" type="text" maxlength="100" placeholder="Play, and she writes" aria-label="Transcript" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
   <button id="clr" type="button" aria-label="Clear"><svg viewBox="0 0 12 12"><path d="m1 1 10 10M11 1 1 11"/></svg></button>
-  <button id="save" type="button">Save</button>
-  <a id="post" target="_blank" rel="noopener">Post to X</a>
 </div>
 <form id="ctl">
   <fieldset aria-label="Oscillator">
@@ -103,8 +118,9 @@ label:has(input:not([type=range]):focus-visible){outline:1px solid var(--ink);ou
   <label class="tg"><input type="checkbox" id="nz"><svg class="st" viewBox="0 0 16 16"><path d="M14 7.9a.95 .95 0 1 0 1.90 0a.95 .95 0 1 0-1.90 0M13.1 11.3a.95 .95 0 1 0 1.90 0a.95 .95 0 1 0-1.90 0M11 13.8a.95 .95 0 1 0 1.90 0a.95 .95 0 1 0-1.90 0M8.3 14.9a.95 .95 0 1 0 1.90 0a.95 .95 0 1 0-1.90 0M4.9 14.7a.95 .95 0 1 0 1.90 0a.95 .95 0 1 0-1.90 0M2.1 12.9a.95 .95 0 1 0 1.90 0a.95 .95 0 1 0-1.90 0M0.2 9.8a.95 .95 0 1 0 1.90 0a.95 .95 0 1 0-1.90 0M0.2 6.6a.95 .95 0 1 0 1.90 0a.95 .95 0 1 0-1.90 0M1.8 3.2a.95 .95 0 1 0 1.90 0a.95 .95 0 1 0-1.90 0M4.6 1.4a.95 .95 0 1 0 1.90 0a.95 .95 0 1 0-1.90 0M8.3 1.2a.95 .95 0 1 0 1.90 0a.95 .95 0 1 0-1.90 0M11.3 2.4a.95 .95 0 1 0 1.90 0a.95 .95 0 1 0-1.90 0M13 4.5a.95 .95 0 1 0 1.90 0a.95 .95 0 1 0-1.90 0M9.1 6.2a.89 .89 0 1 0 1.78 0a.89 .89 0 1 0-1.78 0M4.5 9.2a.86 .86 0 1 0 1.72 0a.86 .86 0 1 0-1.72 0M5.9 11.6a.97 .97 0 1 0 1.94 0a.97 .97 0 1 0-1.94 0M10.7 9a1.00 1.00 0 1 0 2.01 0a1.00 1.00 0 1 0-2.01 0M3.8 5.9a.75 .75 0 1 0 1.50 0a.75 .75 0 1 0-1.50 0M9.1 12.2a1.05 1.05 0 1 0 2.10 0a1.05 1.05 0 1 0-2.10 0M7.9 9.8a.93 .93 0 1 0 1.86 0a.93 .93 0 1 0-1.86 0M7.2 3.9a.82 .82 0 1 0 1.65 0a.82 .82 0 1 0-1.65 0M11.6 6.7a1.00 1.00 0 1 0 2.01 0a1.00 1.00 0 1 0-2.01 0"/></svg>Noise</label>
   <label class="tg"><input type="checkbox" id="vc">VOCO</label>
   <button class="tg" type="button" id="gt" data-g="0"></button>
-  <button type="button" id="rec" data-s="" aria-label="Record video" title="Record video" hidden><svg viewBox="0 0 26 26"><circle class="o" cx="13" cy="13" r="12"/><circle class="r" cx="13" cy="13" r="12" pathLength="1"/><circle class="d" cx="13" cy="13" r="7"/></svg></button>
+  <button type="button" id="rec" data-s="" aria-label="Record video" title="Record video" hidden><svg viewBox="0 0 26 26"><circle class="o" cx="13" cy="13" r="12"/><circle class="r" cx="13" cy="13" r="12" pathLength="1"/><circle class="d" cx="13" cy="13" r="7"/><path class="b" d="M8.4 7.5h3.4v11H8.4zM14.2 7.5h3.4v11h-3.4z"/></svg></button>
 </form>
+
 <script>
 {
 const $=i=>document.getElementById(i), cv=$('pad'), stage=$('stage');
@@ -131,21 +147,21 @@ function init(){
   o1.connect(g1).connect(bus);o2.connect(g2).connect(bus);n.connect(gn).connect(bus);
   bus.connect(f1).connect(f2).connect(vca);bus.connect(bp).connect(bg).connect(vca);
   // VOCO
-  const o3=c.createOscillator(),ch=flt('lowpass',1),s3=gain(.5),s4=gain(.15),s1=gain(0),s2=gain(0),vs=gain(.5),asp=gain(0),asp2=gain(0),art=gain(0),voc=gain(0),nb=flt('bandpass',1.2),hiss=gain(0),fm=[9,13,14].map((k,i)=>{const f=flt('bandpass',k),g=gain([1,2.6,1.7][i]);f.connect(g).connect(art);vs.connect(f);asp.connect(f);return f});
-  o3.type='sawtooth';o3.frequency.value=80;o3.start();o3.connect(s3).connect(vs);o3.connect(ch).connect(s4).connect(art);ch.frequency.value=420;o1.connect(s1).connect(vs);o2.connect(s2).connect(vs);n.connect(asp);n.connect(asp2);fm.forEach(f=>asp2.connect(f));n.connect(nb).connect(hiss).connect(voc);art.connect(voc).connect(gate);
+  const o3=c.createOscillator(),o4=c.createOscillator(),o5=c.createOscillator(),s5=gain(0),s6=gain(0),sb=gain(1),eg=flt('highpass',.7),ed=gain(0),fg=[],ch=flt('lowpass',1),s3=gain(.5),s4=gain(.15),s1=gain(0),s2=gain(0),vs=gain(.5),asp=gain(0),asp2=gain(0),art=gain(0),voc=gain(0),nb=flt('bandpass',1.2),hiss=gain(0),fm=[9,13,14].map((k,i)=>{const f=flt('bandpass',k),g=gain([1,2.6,1.7][i]);fg.push(g);f.connect(g).connect(art);vs.connect(f);asp.connect(f);return f});
+  o3.type='sawtooth';o3.frequency.value=80;o3.start();o4.type='square';o4.frequency.value=80;o4.start();o5.type='sawtooth';o5.detune.value=13;o5.start();o3.connect(s5).connect(sb);o4.connect(s6).connect(sb);sb.connect(s3).connect(vs);o5.connect(s1);eg.frequency.value=2300;vs.connect(eg).connect(ed).connect(art);sb.connect(ch).connect(s4).connect(art);ch.frequency.value=420;o1.connect(s1).connect(vs);o2.connect(s2).connect(vs);n.connect(asp);n.connect(asp2);fm.forEach(f=>asp2.connect(f));n.connect(nb).connect(hiss).connect(voc);art.connect(voc).connect(gate);
   vca.connect(gate).connect(vol).connect(lim).connect(an).connect(c.destination);
-  o1.start();o2.start();n.start();A={c,o1,o2,g1,g2,gn,f1,f2,bp,bg,vca,vol,an,o3,s1,s2,asp,asp2,art,voc,nb,hiss,fm,gate};
+  o1.start();o2.start();n.start();A={c,o1,o2,g1,g2,gn,f1,f2,bp,bg,vca,vol,an,o3,o4,o5,s5,s6,ed,fg,s1,s2,asp,asp2,art,voc,nb,hiss,fm,gate};
   c.onstatechange=()=>{$('go').hidden=c.state==='running'};patch();
 }
 const to=(p,v,t=.014)=>{const n=A.c.currentTime;if(t)p.setTargetAtTime(v,n,t);else{p.cancelScheduledValues(n);p.setValueAtTime(v,n)}};
 const wake=()=>{init();if(!A)return;if(A.c.state!=='running')A.c.resume().catch(()=>{});else $('go').hidden=true};
-function patch(){if(!A)return;dryLevel();to(A.g1.gain,square()?0:.46);to(A.g2.gain,square()?.36:0);to(A.gn.gain,noise()?.34:0);to(A.s1.gain,square()?0:1.8);to(A.s2.gain,square()?1:0);to(A.voc.gain,voco()?VOX:0,.03);to(A.asp2.gain,voco()&&noise()?.5:0,.02)}
+function patch(){if(!A)return;dryLevel();to(A.g1.gain,square()?0:.46);to(A.g2.gain,square()?.36:0);to(A.gn.gain,noise()?.34:0);const Q=square();to(A.s1.gain,Q?0:1.15);to(A.s2.gain,Q?1:0);to(A.s5.gain,Q?0:1);to(A.s6.gain,Q?.6:0);to(A.ed.gain,Q?0:.4);A.fg.forEach((g,i)=>to(g.gain,(Q?[1.1,1.5,.45]:[.95,2.6,2.1])[i]));to(A.voc.gain,voco()?VOX:0,.03);to(A.asp2.gain,voco()&&noise()?.5:0,.02)}
 function dryLevel(first){ // VOCO中は元の音を完全に黙らせ、声だけにする
   const p=A.vca.gain,now=A.c.currentTime,lv=S.on&&!voco()?10**(-S.res*QMAX*.2/20):0;
   p.cancelScheduledValues(now);p.setTargetAtTime(lv,now,lv?.01:voco()?.003:.08)}
 function voice(first){ // first=触れた瞬間：前の音からずり上がらないよう即座に合わせる
   if(!A)return;const t=first?0:undefined,h=hz(),f=cutoff();
-  to(A.o1.frequency,h,t);to(A.o2.frequency,h,t);to(A.o3.frequency,h/2,t);to(A.f1.frequency,f,t);to(A.f2.frequency,f,t);
+  to(A.o1.frequency,h,t);to(A.o2.frequency,h,t);to(A.o3.frequency,h/2,t);to(A.o4.frequency,h/2,t);to(A.o5.frequency,h,t);to(A.f1.frequency,f,t);to(A.f2.frequency,f,t);
   to(A.bp.frequency,cl(f*mix(2.7,1.5,S.cut),500,4200),t);to(A.bg.gain,S.res*.75); // 口の中の2つめの響き
   to(A.f2.Q,S.res*QMAX);A.fm.forEach((f,i)=>to(f.Q,[6,9,10][i]*(1+S.res*1.1))); // レゾナンスで声が金属的になる
   dryLevel(first);
@@ -278,39 +294,41 @@ function coda(){ // 音の終わり
   if(t-V.t0<130){write(noise()?'t':'p',false,true);cut=true}else if(V.v==='u'||V.v==='o')write(S.res>.75?'ng':'w');
   V.end=t;if(word)word.rel=t}
 function saySync(){
-  const s=$('say').value.trim(),p=$('post');$('clr').disabled=!$('say').value;
-  p.href='https://x.com/intent/post?text='+encodeURIComponent((s+' #HairSynth').trim())+'&url='+encodeURIComponent(SITE);
+  $('clr').disabled=!$('say').value;
   clearTimeout(saySync.t);saySync.t=setTimeout(()=>{try{localStorage.hairsynthSay=$('say').value}catch(e){}},400)}
 try{$('say').value=fit100(localStorage.hairsynthSay||'')}catch(e){}
-$('say').addEventListener('input',saySync);$('clr').addEventListener('click',()=>{if(take)return discard();$('say').value='';V.end=-1e9;saySync()});saySync();
+$('say').addEventListener('input',saySync);$('clr').addEventListener('click',()=>{$('say').value='';V.end=-1e9;saySync()});saySync();
 $('ctl').addEventListener('submit',e=>e.preventDefault());
 $('ctl').addEventListener('input',e=>{wake();if(e.target.id!=='vc')demo=1;sync()});
 
-/* ---------- 録画：●で待機 → 触れた瞬間から8秒 → 確認。絵と音をブラウザの中で動画にする ---------- */
-const RECT=8,TYPES=['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1.4D401F,mp4a.40.2','video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/mp4;codecs=avc1.42E01E,mp4a.40.2',...(/Apple/.test(navigator.vendor)?['video/mp4']:[]),'video/mp4;codecs=avc1.640028,opus','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
+/* ---------- 録画：●で待機 → 触れた瞬間から2小節（4秒） → 確認。絵と音をブラウザの中で動画にする ---------- */
+const RECT=4,TYPES=['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1.4D401F,mp4a.40.2','video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/mp4;codecs=avc1.42E01E,mp4a.40.2',...(/Apple/.test(navigator.vendor)?['video/mp4']:[]),'video/mp4;codecs=avc1.640028,opus','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
 const MIME=window.MediaRecorder&&HTMLCanvasElement.prototype.captureStream?TYPES.find(t=>MediaRecorder.isTypeSupported(t)):'';
-let rc=null,take=null,dl=null,shown=0; // rc=進行中の録画 take=録れた動画
+let rc=null,take=null,dl=null,shown=0,lite=false; // lite=この端末には重かったので、録画中も画面と同じ細かさで描く
+ // rc=進行中の録画 take=録れた動画
 const mark=t=>{$('rec').dataset.s=t;$('rec').setAttribute('aria-label',t==='on'?'Stop recording':t?'Cancel recording':'Record video')};
-const hint=t=>{$('msg').textContent='';if(t){const e=document.createElement('span');e.textContent=t;$('msg').append(e)}};
+const hint=t=>{$('msg').textContent=t||''};
 function arm(){
   wake();if(!A||!R)return;
-  const k=document.createElement('canvas'),z=Math.min(1280/Math.max(W,H),Math.max(720/Math.min(W,H),1),2);k.width=Math.round(W*z/2)*2;k.height=Math.round(H*z/2)*2;
+  const k=document.createElement('canvas'),z=Math.min(1080/Math.min(W,H),1920/Math.max(W,H),3);k.width=Math.round(W*z/2)*2;k.height=Math.round(H*z/2)*2;
   k.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none';document.body.append(k);
   const dst=A.c.createMediaStreamDestination(),g=A.c.createGain();A.an.connect(g).connect(dst);
   const st=k.captureStream(30);st.addTrack(dst.stream.getAudioTracks()[0]);
-  let m;try{m=new MediaRecorder(st,{mimeType:MIME,videoBitsPerSecond:8e6,audioBitsPerSecond:192e3})}catch(e){A.an.disconnect(g);k.remove();return}
-  rc={k,x:k.getContext('2d',{alpha:false}),z,g,m,st,parts:[],text:'',on:false,prev:$('say').value,t:0};
+  let m;try{m=new MediaRecorder(st,{mimeType:MIME,videoBitsPerSecond:12e6,audioBitsPerSecond:192e3})}catch(e){A.an.disconnect(g);k.remove();return}
+  rc={d:lite?0:Math.max(z,dpr),n:0,k,x:k.getContext('2d',{alpha:false}),z,g,m,st,parts:[],text:'',on:false,prev:$('say').value,t:0};
   m.ondataavailable=e=>e.data.size&&rc?.parts.push(e.data);m.onstop=finish;m.onerror=()=>drop();dl=window.claude?.use?.('downloads').catch(()=>null);
-  $('say').value='';$('say').placeholder='Touch to record';saySync();mark('arm');draw(performance.now());snap()}
+  $('say').value='';$('cue').hidden=false;saySync();mark('arm');size();draw(performance.now());snap()}
 function snap(){ // 髪の絵に題名を添えて、動画の1コマにする
   const{k,x,z}=rc;x.drawImage(cv,0,0,k.width,k.height);x.fillStyle='#f1f1ef';x.font=`500 ${11*z}px "IBM Plex Sans","Helvetica Neue",Arial,sans-serif`;x.textBaseline='top';x.fillText('Hair Synth',12*z,11*z)}
 function roll(){ // 最初に触れた瞬間
   if(!rc||rc.on)return;rc.on=true;rc.t=performance.now();word&&(word.out??=rc.t);V.end=-1e9;try{rc.m.start()}catch(e){drop();return}
-  mark('on');kick()}
+  mark('on');$('cue').hidden=true;kick()}
 function recTick(now){
-  if(!rc?.on||rc.end)return;const u=(now-rc.t)/1000/RECT;$('rec').querySelector('.r').style.strokeDashoffset=Math.min(1,u);if(u>=1)cutRec()}
-function cutRec(){if(!rc?.on||rc.end)return;rc.end=true;const n=A.c.currentTime;rc.g.gain.setValueAtTime(1,n);rc.g.gain.linearRampToValueAtTime(0,n+.12);const m=rc.m;setTimeout(()=>{if(m.state!=='inactive')m.stop()},190)}
-function off(){const r=rc;rc=null;if(r){try{A.an.disconnect(r.g)}catch(e){}r.k.remove();r.st.getTracks().forEach(t=>t.stop())}$('rec').querySelector('.r').style.strokeDashoffset='';$('say').placeholder='Play, and she writes';mark('');return r}
+  if(!rc?.on||rc.end)return;rc.n++;if(rc.d&&now-(rc.w||rc.t)>800){if(rc.n/(now-(rc.w||rc.t))*1000<24){lite=true;rc.d=0;size()}rc.n=0;rc.w=now} // 24コマ/秒を下回ったら、その場で軽くする
+  const u=(now-rc.t)/1000/RECT;$('rec').querySelector('.r').style.strokeDashoffset=Math.min(1,u);if(u>.6&&!rc.pic)pic();if(u>=1)cutRec()}
+function pic(){const c=$('still');c.width=rc.k.width;c.height=rc.k.height;c.getContext('2d').drawImage(rc.k,0,0);rc.pic=true} // 確認画面に敷く1枚
+function cutRec(){if(!rc?.on||rc.end)return;if(!rc.pic)pic();rc.end=true;const n=A.c.currentTime;rc.g.gain.setValueAtTime(1,n);rc.g.gain.linearRampToValueAtTime(0,n+.12);const m=rc.m;setTimeout(()=>{if(m.state!=='inactive')m.stop()},190)}
+function off(){const r=rc;rc=null;if(r){try{A.an.disconnect(r.g)}catch(e){}r.k.remove();r.st.getTracks().forEach(t=>t.stop())}$('rec').querySelector('.r').style.strokeDashoffset='';if(r?.d)size();$('cue').hidden=true;mark('');return r}
 function drop(){const r=off();if(r){$('say').value=r.prev;saySync()}}
 const head100=t=>{t=t.trim().replace(/ +/g,' ');if(t.length<=TMAX)return t;const c=t.slice(0,TMAX-1),k=c.lastIndexOf(' ');return(t[TMAX-1]===' '||k<1?c:c.slice(0,k)).trimEnd()+'…'}; // 録画の言葉は頭から残す
 function finish(){
@@ -318,13 +336,20 @@ function finish(){
   const type=(r.m.mimeType||MIME).split(';')[0],b=new Blob(r.parts,{type});if(!b.size){$('say').value=head100(text);saySync();return}
   const d=new Date(),p=n=>String(n).padStart(2,'0');
   take={f:new File([b],`HairSynth_${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}.${type.includes('mp4')?'mp4':'webm'}`,{type}),u:URL.createObjectURL(b)};
-  $('say').value=head100(text);saySync();$('say').readOnly=true;$('ctl').inert=true;document.body.classList.add('taken');$('take').hidden=false;hint('');
-  shown=performance.now();const v=$('vid');v.src=take.u;v.play().catch(()=>{});$('pl').classList.toggle('p',v.paused);$('clr').disabled=false;$('clr').setAttribute('aria-label','Discard video')}
+  $('say').value=head100(text);saySync();$('say').readOnly=true;document.body.classList.add('taken');$('take').hidden=false;shown=performance.now();$('vid').src=take.u;menu(1)}
+/* 確認：1=再生か保存を選ぶ 2=保存したので投稿できる */
+function menu(n,err){
+  take.n=n;const v=$('vid');v.pause();v.hidden=true;$('pl').hidden=true;$('menu').hidden=false;hint('');
+  $('head').innerHTML=n===1?'<i></i>Recorded':'';$('head').hidden=n>1;$('play').hidden=$('save').hidden=n>1;$('post').hidden=$('talk').hidden=n<2;$('menu').className=n===1?'one':'';
+  if(n>1){const w=words_();$('talk').textContent=w[0];const e=document.createElement('span');e.textContent=(w[0]?' ':'')+w[1];$('talk').append(e);$('post').href='https://x.com/intent/post?text='+encodeURIComponent(w.join(' ').trim())+'&url='+encodeURIComponent(SITE)}
+  if(err)hint(err)}
+const words_=()=>{const t=$('say').value.trim();return[t?`She talks “${t}”`:'','#HairSynth']};
+function playTake(){const v=$('vid');v.hidden=false;$('menu').hidden=true;$('pl').hidden=false;v.currentTime=0;v.play().catch(()=>{if(take)menu(take.n,'This video cannot be played here.')})}
 function discard(){
-  const v=$('vid');v.pause();v.removeAttribute('src');v.load();URL.revokeObjectURL(take.u);take=null;$('take').hidden=true;$('say').readOnly=false;$('ctl').inert=false;document.body.classList.remove('taken');$('clr').setAttribute('aria-label','Clear');saySync();wake();kick()}
+  const v=$('vid');v.pause();v.removeAttribute('src');v.load();URL.revokeObjectURL(take.u);take=null;$('take').hidden=true;$('say').readOnly=false;document.body.classList.remove('taken');saySync();wake();kick()}
 const phone=d=>matchMedia('(pointer:coarse)').matches&&navigator.canShare?.(d);
 async function postTake(e){ // スマホ：動画と言葉を共有メニューへ。PC：動画を保存し、言葉入りの投稿画面を開く
-  const f=take.f,text=($('say').value.trim()+' #HairSynth').trim()+'\n'+SITE,d={files:[f],text},v=$('vid');v.pause();
+  const f=take.f,text=words_().join(' ').trim()+'\n'+SITE,d={files:[f],text};
   if(phone(d)){
     e.preventDefault();const c=navigator.clipboard?.writeText(text).then(()=>true,()=>false);
     try{const s=navigator.share(d);if(await c)hint('Text copied. If X leaves it out, paste it.');await s}catch(x){if(x.name!=='AbortError')hint('Sharing is not available here. Save the video, then attach it in X.')}
@@ -332,20 +357,23 @@ async function postTake(e){ // スマホ：動画と言葉を共有メニュー�
   if(!take.saved)await saveTake();
   if(take)hint(f.type.includes('mp4')?'Attach the saved video to your post.':'Attach the saved video to your post. X may not accept WebM.')}
 async function saveTake(){
-  const f=take.f,v=$('vid');hint('');
+  const f=take.f;hint('');
   try{
-    if(phone({files:[f]})){v.pause();await navigator.share({files:[f]});return}
+    if(phone({files:[f]})){await navigator.share({files:[f]});if(take)menu(2);return}
   }catch(e){if(e.name==='AbortError')return}
   if(window.claude?.use){
-    try{const d=await dl;if(d){await d.save({filename:f.name,data:f});if(take)take.saved=true;return}}catch(e){}
+    try{const d=await dl;if(d){await d.save({filename:f.name,data:f});if(take){take.saved=true;menu(2)}return}}catch(e){}
     hint('Saving is not available here. Open this page in Safari or Chrome.');return}
-  const a=document.createElement('a');a.href=take.u;a.download=f.name;document.body.append(a);a.click();a.remove();take.saved=true}
+  const a=document.createElement('a');a.href=take.u;a.download=f.name;document.body.append(a);a.click();a.remove();take.saved=true;menu(2)}
 if(MIME){
   $('rec').hidden=false;
   $('rec').addEventListener('click',()=>{if(!rc)arm();else if(rc.on)cutRec();else drop()});
-  $('save').addEventListener('click',saveTake);$('post').addEventListener('click',postTake);
-  $('pl').addEventListener('click',()=>{if(performance.now()-shown<900)return;const v=$('vid');v.paused?v.play().catch(()=>hint('This video cannot be played here.')):v.pause()});
-  for(const n of['play','pause'])$('vid').addEventListener(n,()=>$('pl').classList.toggle('p',$('vid').paused));
+  const tap=(ids,f)=>{for(const i of ids)$(i).addEventListener('click',e=>{if(!take||performance.now()-shown<700)return e.preventDefault();f(e)})}; // 弾いていた勢いの指では押されない
+  tap(['save'],saveTake);tap(['post'],postTake);tap(['play','thumb'],playTake);tap(['close'],discard);tap(['pl'],()=>menu(take.n));
+  for(const i of['play','save','close','post','pl']){const b=$(i);let t=0; // 指で押した瞬間も白くする。短いタップでも見えるよう少し残す
+    b.addEventListener('pointerdown',()=>{clearTimeout(t);if(performance.now()-shown>=700)b.classList.add('hit')});
+    for(const n of['pointerup','pointercancel','pointerleave'])b.addEventListener(n,()=>{clearTimeout(t);t=setTimeout(()=>b.classList.remove('hit'),160)})}
+  $('vid').addEventListener('ended',()=>take&&menu(take.n));
 }
 
 /* ---------- 絵：すべて細い線。座標はCSSピクセル、頭は1単位=U px。変形はGPUで計算 ---------- */
@@ -594,7 +622,7 @@ function sim(dt){
 function draw(now){
   if(!R)return;gl.viewport(0,0,cv.width,cv.height);gl.clear(gl.COLOR_BUFFER_BIT);const[a,b]=P;
   const M0=60*24*6; // 首（下敷き→面）→ 顔（下敷き→面）→ 目鼻の線
-  for(const[p,u,v,al,o,c]of[[R.hp,R.hu,R.hv,cl(.36+.12*(W*H/6e5),.4,.62)*(dpr<1.5?.85:1)*mix(.92,.62,cl(ga))],[R.mp,R.mu,R.mv,1,0,M0],[R.sp,R.su,R.sv,1,0,R.nn],[R.mp,R.mu,R.mv,1,M0,R.mn-M0],[R.sp,R.su,R.sv,1,R.nn,R.sn],[R.fp,R.fu,R.fv,.95],[R.sp,R.su,R.sv,2,R.nn+R.sn,R.gn],[R.gp,R.gu,R.cv,1]]){
+  for(const[p,u,v,al,o,c]of[[R.hp,R.hu,R.hv,cl(.36+.12*(W*H/6e5),.4,.62)*(dpr<1.5?.85:1)*mix(.92,.62,cl(ga))*(rc?.d?cl(rc.d/Math.min(devicePixelRatio||1,2),1,1.5):1)],[R.mp,R.mu,R.mv,1,0,M0],[R.sp,R.su,R.sv,1,0,R.nn],[R.mp,R.mu,R.mv,1,M0,R.mn-M0],[R.sp,R.su,R.sv,1,R.nn,R.sn],[R.fp,R.fu,R.fv,.95],[R.sp,R.su,R.sv,2,R.nn+R.sn,R.gn],[R.gp,R.gu,R.cv,1]]){
     if(p===R.gp&&glow<.01)continue; // 光のにじみ
     if(p===R.mp&&!o)capDraw(now);
     gl.blendFunc(gl.ONE,al===2?gl.ZERO:p===R.mp||p===R.fp?gl.ONE_MINUS_SRC_ALPHA:gl.ONE_MINUS_SRC_COLOR);gl.useProgram(p);gl.bindVertexArray(v);gl.uniform2f(u.Z,W,H);gl.uniform2f(u.C,cx,cy);gl.uniform1f(u.U,U0);gl.uniform1f(u.zm,zm);gl.uniform1f(u.st,st);
@@ -613,7 +641,7 @@ function frame(t){
 }
 function kick(){if(!raf){last=performance.now();raf=requestAnimationFrame(frame)}}
 function size(){
-  W=cv.clientWidth||1;H=cv.clientHeight||1;dpr=Math.min(devicePixelRatio||1,2);cv.width=W*dpr;cv.height=H*dpr;
+  W=cv.clientWidth||1;H=cv.clientHeight||1;dpr=rc?.d||Math.min(devicePixelRatio||1,2);cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
   U0=cl(Math.min(W*.115,H*.075),18,64)*.667;cx=W/2;cy=H-U0*2.7; // 頭の高さは画面の約2割
   $('scale').innerHTML=Array.from({length:HIGH-LOW+1},(_,i)=>{const n=LOW+i,x=i/(HIGH-LOW)*100,w=[0,2,4,5,7,9,11].includes(n%12);return`<i${w?' class="w"':''} style="left:${x}%"></i>`+(n%12?'':`<b style="left:${x}%">C${n/12-1}</b>`)}).join('');
   show();if(!S.on)$('rp').textContent=$('rc').textContent='–';kick();
