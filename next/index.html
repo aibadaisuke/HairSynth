@@ -43,10 +43,10 @@ h1{position:absolute;left:12px;top:9px;margin:0;font-size:11px;font-weight:500}
   <button id="go">Start</button>
   <p id="cue" hidden><svg viewBox="0 0 12 13"><path d="M0 0h4v13H0zM8 0h4v13H8z"/></svg>Play to rec</p>
   <div id="take" hidden><video id="vid" playsinline></video><button id="pl" type="button" hidden>Tap to stop</button>
-    <div id="menu"><div id="shot" role="button" tabindex="0" aria-label="Play video"><canvas id="still"></canvas><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="31" fill="#050506b8"/><path d="M25 19v26l22-13z" fill="#f1f1ef"/></svg></div><p id="ask">Save this video?</p><p id="talk"></p><button id="save" type="button">Save</button><a id="post" target="_blank" rel="noopener">Post to X</a><button id="close" type="button"><span id="gone"><svg viewBox="0 0 13 13"><path d="M1 3h11M4.5 3V1h4v2M2.5 3l.6 9h6.8l.6-9"/></svg>Discard</span><span id="back"><svg viewBox="0 0 13 13"><path d="m2 2 9 9M11 2l-9 9"/></svg>Close</span></button><p id="msg" role="status"></p></div></div>
+    <div id="menu"><div id="shot" role="button" tabindex="0" aria-label="Play video"><canvas id="still"></canvas><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="31" fill="#050506b8"/><path d="M25 19v26l22-13z" fill="#f1f1ef"/></svg></div><p id="ask">Save this video?</p><p id="talk"></p><button id="save" type="button">Save</button><a id="post" target="_blank" rel="noopener">Post to X</a><button id="close" type="button"><span id="gone">Discard</span><span id="back">Close</span></button><p id="msg" role="status"></p></div></div>
 </main>
 <style>
-form{flex:none;height:44px;border-top:1px solid var(--line);display:flex;align-items:center;gap:16px;padding:0 12px}
+form{flex:none;height:44px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:16px;padding:0 12px}
 form label{cursor:pointer;color:var(--dim)}
 form .st{width:16px;height:16px;fill:currentColor;stroke:none}form svg:not(.st){width:22px;height:12px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round;display:block}
 fieldset{border:0;margin:0;padding:0;display:flex;position:relative;flex:none}
@@ -81,7 +81,7 @@ label:has(input:not([type=range]):focus-visible){outline:1px solid var(--ink);ou
 @media(max-height:479px){#menu{display:grid;grid-template-columns:auto minmax(0,300px);grid-auto-rows:auto;align-content:center;justify-content:center;column-gap:24px;row-gap:8px;padding:10px 20px}#menu #shot{grid-row:1/span 5;align-self:center}#ask{margin:0!important}#menu button,#menu #post{height:46px}}
 #talk{font-size:15px;line-height:1.45;overflow-wrap:anywhere;color:var(--ink);max-height:5.8em;overflow:hidden}#talk span{color:#a5a5a9}
 #msg{font-size:14px;line-height:1.45;color:var(--ink)}#msg:empty{display:none}
-#menu button{gap:8px}#menu #close{display:flex;align-items:center;justify-content:center}#close span{display:flex;align-items:center;gap:9px}#close svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#menu button{gap:8px}#menu #close{display:flex;align-items:center;justify-content:center}
 #menu.one #back,#menu:not(.one) #gone{display:none}
 /* 触れたときの反応 */
 #menu :is(#save,#close,#post),#pl{transition:background-color .16s,border-color .16s,color .16s,transform .16s}#rec svg{transition:transform .16s}
@@ -146,21 +146,21 @@ function init(){
   o1.connect(g1).connect(bus);o2.connect(g2).connect(bus);n.connect(gn).connect(bus);
   bus.connect(f1).connect(f2).connect(vca);bus.connect(bp).connect(bg).connect(vca);
   // VOCO
-  const o3=c.createOscillator(),o4=c.createOscillator(),o5=c.createOscillator(),s5=gain(0),s6=gain(0),sb=gain(1),eg=flt('highpass',.7),ed=gain(0),fg=[],ch=flt('lowpass',1),s3=gain(.5),s4=gain(.15),s1=gain(0),s2=gain(0),vs=gain(.5),asp=gain(0),asp2=gain(0),art=gain(0),voc=gain(0),nb=flt('bandpass',1.2),hiss=gain(0),fm=[9,13,14].map((k,i)=>{const f=flt('bandpass',k),g=gain([1,2.6,1.7][i]);fg.push(g);f.connect(g).connect(art);vs.connect(f);asp.connect(f);return f});
-  o3.type='sawtooth';o3.frequency.value=80;o3.start();o4.type='square';o4.frequency.value=80;o4.start();o5.type='sawtooth';o5.detune.value=13;o5.start();o3.connect(s5).connect(sb);o4.connect(s6).connect(sb);sb.connect(s3).connect(vs);o5.connect(s1);eg.frequency.value=2300;vs.connect(eg).connect(ed).connect(art);sb.connect(ch).connect(s4).connect(art);ch.frequency.value=420;o1.connect(s1).connect(vs);o2.connect(s2).connect(vs);n.connect(asp);n.connect(asp2);fm.forEach(f=>asp2.connect(f));n.connect(nb).connect(hiss).connect(voc);art.connect(voc).connect(gate);
+  const o3=c.createOscillator(),o5=c.createOscillator(),s5=gain(0),sb=gain(1),eg=flt('highpass',.7),ed=gain(0),fg=[],ch=flt('lowpass',1),s3=gain(.5),s4=gain(.15),s1=gain(0),s2=gain(0),vs=gain(.5),asp=gain(0),asp2=gain(0),art=gain(0),voc=gain(0),nb=flt('bandpass',1.2),hiss=gain(0),fm=[9,13,14].map((k,i)=>{const f=flt('bandpass',k),g=gain([1,2.6,1.7][i]);fg.push(g);f.connect(g).connect(art);vs.connect(f);asp.connect(f);return f});
+  o3.type='sawtooth';o3.frequency.value=80;o3.start();o5.type='sawtooth';o5.detune.value=13;o5.start();o3.connect(s5).connect(sb);sb.connect(s3).connect(vs);o5.connect(s1);eg.frequency.value=2300;vs.connect(eg).connect(ed).connect(art);sb.connect(ch).connect(s4).connect(art);ch.frequency.value=420;o1.connect(s1).connect(vs);o2.connect(s2).connect(vs);n.connect(asp);n.connect(asp2);fm.forEach(f=>asp2.connect(f));n.connect(nb).connect(hiss).connect(voc);art.connect(voc).connect(gate);
   vca.connect(gate).connect(vol).connect(lim).connect(an).connect(c.destination);
-  o1.start();o2.start();n.start();A={c,o1,o2,g1,g2,gn,f1,f2,bp,bg,vca,vol,an,o3,o4,o5,s5,s6,ed,fg,s1,s2,asp,asp2,art,voc,nb,hiss,fm,gate};
+  o1.start();o2.start();n.start();A={c,o1,o2,g1,g2,gn,f1,f2,bp,bg,vca,vol,an,o3,o5,s5,ed,fg,s1,s2,asp,asp2,art,voc,nb,hiss,fm,gate};
   c.onstatechange=()=>{$('go').hidden=c.state==='running'};patch();
 }
 const to=(p,v,t=.014)=>{const n=A.c.currentTime;if(t)p.setTargetAtTime(v,n,t);else{p.cancelScheduledValues(n);p.setValueAtTime(v,n)}};
 const wake=()=>{init();if(!A)return;if(A.c.state!=='running')A.c.resume().catch(()=>{});else $('go').hidden=true};
-function patch(){if(!A)return;dryLevel();to(A.g1.gain,square()?0:.46);to(A.g2.gain,square()?.36:0);to(A.gn.gain,noise()?.34:0);const Q=square();to(A.s1.gain,Q?0:1.15);to(A.s2.gain,Q?1:0);to(A.s5.gain,Q?0:1);to(A.s6.gain,Q?.42:0);to(A.ed.gain,Q?.3:.4);A.fg.forEach((g,i)=>to(g.gain,(Q?[1,2.6,1.6]:[.95,2.6,2.1])[i]));to(A.voc.gain,voco()?VOX:0,.03);to(A.asp2.gain,voco()&&noise()?.5:0,.02)}
+function patch(){if(!A)return;dryLevel();to(A.g1.gain,square()?0:.46);to(A.g2.gain,square()?.36:0);to(A.gn.gain,noise()?.34:0);const Q=square();to(A.s1.gain,Q?0:1.15);to(A.s2.gain,Q?1:0);to(A.s5.gain,Q?0:1);to(A.ed.gain,Q?.3:.4);A.fg.forEach((g,i)=>to(g.gain,(Q?[1,2.6,1.6]:[.95,2.6,2.1])[i]));to(A.voc.gain,voco()?VOX:0,.03);to(A.asp2.gain,voco()&&noise()?.5:0,.02)}
 function dryLevel(first){ // VOCO中は元の音を完全に黙らせ、声だけにする
   const p=A.vca.gain,now=A.c.currentTime,lv=S.on&&!voco()?10**(-S.res*QMAX*.2/20):0;
   p.cancelScheduledValues(now);p.setTargetAtTime(lv,now,lv?.01:voco()?.003:.08)}
 function voice(first){ // first=触れた瞬間：前の音からずり上がらないよう即座に合わせる
   if(!A)return;const t=first?0:undefined,h=hz(),f=cutoff();
-  to(A.o1.frequency,h,t);to(A.o2.frequency,h,t);to(A.o3.frequency,h/2,t);to(A.o4.frequency,h/2,t);to(A.o5.frequency,h,t);to(A.f1.frequency,f,t);to(A.f2.frequency,f,t);
+  to(A.o1.frequency,h,t);to(A.o2.frequency,h,t);to(A.o3.frequency,h/2,t);to(A.o5.frequency,h,t);to(A.f1.frequency,f,t);to(A.f2.frequency,f,t);
   to(A.bp.frequency,cl(f*mix(2.7,1.5,S.cut),500,4200),t);to(A.bg.gain,S.res*.75); // 口の中の2つめの響き
   to(A.f2.Q,S.res*QMAX);A.fm.forEach((f,i)=>to(f.Q,[6,9,10][i]*(1+S.res*1.1))); // レゾナンスで声が金属的になる
   dryLevel(first);
@@ -301,6 +301,7 @@ $('ctl').addEventListener('submit',e=>e.preventDefault());
 $('ctl').addEventListener('input',e=>{wake();if(e.target.id!=='vc')demo=1;sync()});
 
 /* ---------- 録画：●で待機 → 触れた瞬間から2小節（4秒） → 確認。絵と音をブラウザの中で動画にする ---------- */
+let lag=130;try{const v=+localStorage.hairsynthLag;if(v>=0&&v<=400&&localStorage.hairsynthLag)lag=v}catch(e){}
 const RECT=4,TYPES=['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1.4D401F,mp4a.40.2','video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/mp4;codecs=avc1.42E01E,mp4a.40.2',...(/Apple/.test(navigator.vendor)?['video/mp4']:[]),'video/mp4;codecs=avc1.640028,opus','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
 const MIME=window.MediaRecorder&&HTMLCanvasElement.prototype.captureStream?TYPES.find(t=>MediaRecorder.isTypeSupported(t)):'';
 let rc=null,take=null,dl=null,shown=0,lite=false; // lite=この端末には重かったので、録画中も画面と同じ細かさで描く
@@ -321,12 +322,12 @@ function snap(){ // 髪の絵に題名を添えて、動画の1コマにする
   const{k,x,z}=rc;x.drawImage(cv,0,0,k.width,k.height);x.fillStyle='#f1f1ef';x.font=`500 ${11*z}px "IBM Plex Sans","Helvetica Neue",Arial,sans-serif`;x.textBaseline='top';x.fillText('Hair Synth',12*z,11*z)}
 function roll(){ // 最初に触れた瞬間
   if(!rc||rc.on)return;rc.on=true;rc.t=performance.now();word&&(word.out??=rc.t);V.end=-1e9;try{rc.m.start()}catch(e){drop();return}
-  mark('on');$('cue').hidden=true;kick()}
+  mark('on');$('cue').hidden=true;const r=rc;setTimeout(()=>rc===r&&cutRec(true),RECT*1000-lag);kick()}
 function recTick(now){
   if(!rc?.on||rc.end)return;rc.n++;if(rc.d&&now-(rc.w||rc.t)>800){if(rc.n/(now-(rc.w||rc.t))*1000<24){lite=true;rc.d=0;size()}rc.n=0;rc.w=now} // 24コマ/秒を下回ったら、その場で軽くする
   const u=(now-rc.t)/1000/RECT;$('rec').querySelector('.r').style.strokeDashoffset=Math.min(1,u);if(u>.6&&!rc.pic)pic();if(u>=1)cutRec()}
 function pic(){const c=$('still');c.width=rc.k.width;c.height=rc.k.height;c.getContext('2d').drawImage(rc.k,0,0);rc.pic=true} // 確認画面に敷く1枚
-function cutRec(){if(!rc?.on||rc.end)return;if(!rc.pic)pic();rc.end=true;const n=A.c.currentTime;rc.g.gain.setValueAtTime(1,n);rc.g.gain.linearRampToValueAtTime(0,n+.12);const m=rc.m;setTimeout(()=>{if(m.state!=='inactive')m.stop()},190)}
+function cutRec(auto){if(!rc?.on||rc.end)return;rc.auto=auto===true;if(!rc.pic)pic();rc.end=true;if(rc.m.state!=='inactive')rc.m.stop()}
 function off(){const r=rc;rc=null;if(r){try{A.an.disconnect(r.g)}catch(e){}r.k.remove();r.st.getTracks().forEach(t=>t.stop())}$('rec').querySelector('.r').style.strokeDashoffset='';if(r?.d)size();$('cue').hidden=true;mark('');return r}
 function drop(){const r=off();if(r){$('say').value=r.prev;saySync()}}
 const head100=t=>{t=t.trim().replace(/ +/g,' ');if(t.length<=TMAX)return t;const c=t.slice(0,TMAX-1),k=c.lastIndexOf(' ');return(t[TMAX-1]===' '||k<1?c:c.slice(0,k)).trimEnd()+'…'}; // 録画の言葉は頭から残す
@@ -334,7 +335,7 @@ function finish(){
   const r=off();if(!r)return;pid=null;keys.clear();const text=r.text;release();
   const type=(r.m.mimeType||MIME).split(';')[0],b=new Blob(r.parts,{type});if(!b.size){$('say').value=head100(text);saySync();return}
   const d=new Date(),p=n=>String(n).padStart(2,'0');
-  take={f:new File([b],`HairSynth_${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}.${type.includes('mp4')?'mp4':'webm'}`,{type}),u:URL.createObjectURL(b)};
+  take={auto:r.auto,f:new File([b],`HairSynth_${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}.${type.includes('mp4')?'mp4':'webm'}`,{type}),u:URL.createObjectURL(b)};
   $('say').value=head100(text);saySync();$('say').readOnly=true;document.body.classList.add('taken');$('take').hidden=false;shown=performance.now();$('vid').src=take.u;menu(1)}
 /* 確認：1=保存するかを尋ねる 2=保存したので投稿できる */
 function menu(n,err){
@@ -378,6 +379,8 @@ if(MIME){
   for(const i of['save','close','post','pl']){const b=$(i);let t=0; // 指で押した瞬間も白くする。短いタップでも見えるよう少し残す
     b.addEventListener('pointerdown',()=>{clearTimeout(t);if(performance.now()-shown>=700)b.classList.add('hit')});
     for(const n of['pointerup','pointercancel','pointerleave'])b.addEventListener(n,()=>{clearTimeout(t);t=setTimeout(()=>b.classList.remove('hit'),160)})}
+  $('vid').addEventListener('loadedmetadata',()=>{const over=($('vid').duration-RECT)*1000;if(!take?.auto||!(Math.abs(over)<600))return;
+    take.auto=false;lag=Math.round(cl(lag+over*.8,0,400));try{localStorage.hairsynthLag=lag}catch(e){}});
   $('vid').addEventListener('ended',()=>take&&menu(take.n));
 }
 
