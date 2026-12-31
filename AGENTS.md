@@ -132,15 +132,18 @@ python3 -m http.server 8000 --bind 127.0.0.1
 | ブランチ | 役割 |
 |---|---|
 | `main` | 本番。ルートの `index.html` が公開ページになる |
+| `develop` | 開発の本体。途中の変更はすべてここに積む |
 | `docs/handoff` | この4文書を作成したブランチ。mainへ取り込み済みで、今後の開発には使わない |
 
-- 【確定】**0.96より後の開発は、ブランチを切って行う。** 名前の規則は未定。
+- 【確定】**0.96より後の開発は `develop` ブランチで行う。** 試す版だけを `main` の `next/` へ写し、本番公開のときに `develop` を `main` へ取り込んで `next/` を片付ける。
+- 【実装】GitHub Pages が公開するのは `main` だけ。`develop` に置いた `next/` は公開されない。
+- 【確定】`develop` への保存は、着手の指示に含まれる。`next/` への反映と本番への反映は、それぞれ別に指示を受ける。
 
 ### 環境
 
 | 環境 | 場所 | URL |
 |---|---|---|
-| 開発 | 作業ブランチ、手元のサーバー | `http://127.0.0.1:8000/` |
+| 開発 | `develop` ブランチ、手元のサーバー | `http://127.0.0.1:8000/` |
 | テスト | `main` の `next/index.html` | https://aibadaisuke.github.io/HairSynth/next/ （現在はファイルなし） |
 | 本番 | `main` のルート | https://aibadaisuke.github.io/HairSynth/ |
 
